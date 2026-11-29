@@ -10,7 +10,7 @@
 	"dependencies": {
 		"@internationalized/date": "3.12.0",
 		"bits-ui": "2.19.2",
-		"trial-trail": "github:kryltsov/trial-trail#v1.0.0"
+		"trial-trail": "github:kryltsov/trial-trail#v1.0.1"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-static": "^3.0.10",

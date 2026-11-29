@@ -86,7 +86,7 @@ Needs Node 24.
 
 ## Using it in a Svelte site
 
-    npm install github:kryltsov/trial-trail#v1.0.0
+    npm install github:kryltsov/trial-trail#v1.0.1
 
 The host gives the calculator today's month and five colour names; examples/sveltekit-host is the
 smallest working host.
@@ -101,6 +101,8 @@ smallest working host.
 6. On paper, hiding its own header and footer.
 7. To show the release: `import pkg from 'trial-trail/package.json'` gives `version` and
    `releaseDate` for the page's "release" line and link.
+8. A launcher page that shows only the calculator's name and what it is for can import `PAGE_TEXT`
+   from `trial-trail/page-text`, which loads none of the calculator.
 
 ## Issues and changes
 

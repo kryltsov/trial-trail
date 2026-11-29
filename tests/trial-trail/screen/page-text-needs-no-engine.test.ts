@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { join, relative } from 'node:path';
 import { PAGE_TEXT } from '$lib/trial-trail/mortgage-vs-super/screen/page-text.js';
 import { TEXT } from '$lib/trial-trail/mortgage-vs-super/screen/text.js';
+import { reached } from '../lib/imports.js';
 
 /**
  * The tool's page words live in `page-text.ts` (step 5n, the owner's D1, 2026-11-12), so that the
@@ -19,20 +19,13 @@ const START = join(MVS, 'screen', 'page-text.ts');
 /** The engine's way in, the run, and the file that runs the worked example. */
 const ENGINE = ['index.ts', 'trails.ts', 'screen/worked-example.ts', 'screen/text.ts'];
 
-/** Every file `file` imports, and theirs, as paths relative to the tool's folder. Type-only imports load nothing and are left out. */
-function reached(file: string, seen = new Set<string>()): Set<string> {
-	if (seen.has(file)) return seen;
-	seen.add(file);
-	const source = readFileSync(file, 'utf8');
-	for (const match of source.matchAll(/^\s*import\s+(?!type\b)[^;]*?from\s+'(\.[^']+)'/gm)) {
-		const target = resolve(dirname(file), match[1]).replace(/\.js$/, '.ts');
-		if (existsSync(target)) reached(target, seen);
-	}
-	return seen;
+/** Every file `file` loads, and theirs, as paths relative to the tool's folder (`../lib/imports.ts`). */
+function reachedFrom(file: string): string[] {
+	return [...reached(file).files].map((path) => relative(MVS, path).split('\\').join('/'));
 }
 
 describe('The page words need no engine', () => {
-	const files = [...reached(START)].map((file) => relative(MVS, file).split('\\').join('/'));
+	const files = reachedFrom(START);
 
 	it('the files it reaches', () => {
 		expect(files).toContain('screen/page-text.ts');
@@ -48,7 +41,7 @@ describe('The page words need no engine', () => {
 	});
 
 	it('the checker sees an engine file', () => {
-		const fromText = [...reached(join(MVS, 'screen', 'text.ts'))].map((file) => relative(MVS, file).split('\\').join('/'));
+		const fromText = reachedFrom(join(MVS, 'screen', 'text.ts'));
 		expect(fromText).toContain('index.ts');
 	});
 });
