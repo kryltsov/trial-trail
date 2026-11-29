@@ -8,10 +8,14 @@ The first calculator is Mortgage Offset vs Super.
 
 ## How to use it
 
-Nothing needs installing:
+Nothing needs installing.
+
+**Online:** https://yeetf.com/trialtrail
+
+**Or as a file that works offline:**
 
 1. Go to https://github.com/kryltsov/trial-trail/releases and download the latest release's .html
-   file (for example mortgage-vs-super-v1.0.0.html).
+   file (for example mortgage-vs-super-v1.0.1.html).
 2. Open the file in your browser.
 
 ## Mortgage Offset vs Super
