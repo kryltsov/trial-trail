@@ -1,0 +1,77 @@
+/*
+ * The offline copy's own page styles (step 4's plan, section C).
+ *
+ * 1. Tailwind's base styles, the same reset the website gives every page, so the tool lays itself
+ *    out here as it does on the site.
+ * 2. The site's colour names, with their light values and, when the computer is set to dark, their
+ *    dark ones (the plan, F40: the download follows the computer's setting). The values are copied
+ *    from the hosting website's colours, checked 2026-11-02. The tool reads only these five, and its two chart
+ *    colours.
+ * 3. The page around the tool. Paper is dark ink on white whatever the screen showed: the tool's
+ *    own print rules see to its parts, and the page's background is white.
+ */
+@import 'tailwindcss/preflight.css' layer(base);
+
+:root {
+	color-scheme: light dark;
+	--background: oklch(1 0 0);
+	--foreground: oklch(0.145 0 0);
+	--muted: oklch(0.97 0 0);
+	--muted-foreground: oklch(0.556 0 0);
+	--border: oklch(0.922 0 0);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--background: oklch(0.145 0 0);
+		--foreground: oklch(0.985 0 0);
+		--muted: oklch(0.269 0 0);
+		--muted-foreground: oklch(0.708 0 0);
+		--border: oklch(0.269 0 0);
+		/* The darker steps of the two chart colours, named in the tool's own styles. */
+		--tt-super-colour: #3987e5;
+		--tt-offset-colour: #d95926;
+	}
+}
+
+body {
+	background: var(--background);
+	color: var(--foreground);
+	font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+main {
+	/* The website's own page width and margins. */
+	max-width: 75rem;
+	margin: 0 auto;
+	padding: 2rem 1.5rem 3rem;
+	/* No fixed header above the tool here: the drawer of figures runs from the window's top. */
+	--tt-header: 0px;
+	--tt-sticky-top: 1rem;
+	/* The right-hand margin, which the drawer reaches across to the window's edge. */
+	--tt-gutter-right: 1.5rem;
+	/* A drawer sliding out past the window's edge makes no sideways scrollbar. Clip, not hidden:
+	   it keeps the drawer's sticky place in the window. */
+	overflow-x: clip;
+}
+
+/* The calculator runs the full width of the window, as on the website (step 8b of the simple
+   version). The introduction keeps the page width above. The tool says which view is open on its
+   outer element. */
+main:has(.tt[data-open-view='calculator']) {
+	max-width: none;
+}
+
+@media print {
+	:root {
+		color-scheme: light;
+	}
+	body {
+		background: #fff;
+		color: #111;
+	}
+	main {
+		max-width: none;
+		padding: 0;
+	}
+}

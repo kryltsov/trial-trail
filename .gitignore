@@ -1,0 +1,10 @@
+node_modules/
+build-offline/
+release/
+docs/raw/
+docs/data/
+.svelte-kit/
+examples/*/node_modules/
+examples/*/.svelte-kit/
+examples/*/build/
+*.tgz
