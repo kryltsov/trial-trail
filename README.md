@@ -6,6 +6,14 @@ can open with no internet connection. Made by YEETF (yeetf.com).
 
 The first calculator is Mortgage Offset vs Super.
 
+## How to use it
+
+Nothing needs installing:
+
+1. Go to https://github.com/kryltsov/trial-trail/releases and download the latest release's .html
+   file (for example mortgage-vs-super-v1.0.0.html).
+2. Open the file in your browser.
+
 ## Mortgage Offset vs Super
 
 For an Australian with a home loan and an offset account. It follows one extra amount of pay down
@@ -40,8 +48,9 @@ checked and how it was worked out, is in [docs/rules-register.md](docs/rules-reg
 
 ## The offline file
 
-Each release has one file, mortgage-vs-super.html, on this repository's Releases page. Download it
-and open it in your browser. It is designed to work entirely offline and contains no code that
+Each release has one file for each calculator, such as mortgage-vs-super-v1.0.0.html, on the
+[Releases page](https://github.com/kryltsov/trial-trail/releases). Download it and open it in your
+browser. It is designed to work entirely offline and contains no code that
 sends your financial inputs to a server. For the most privacy, you can disconnect from the internet
 before you open it. [SECURITY.md](SECURITY.md) says how the tests check this.
 
