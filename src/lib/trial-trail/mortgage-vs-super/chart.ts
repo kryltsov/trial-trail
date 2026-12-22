@@ -1,21 +1,23 @@
 import type { Rules } from '../rules/types.js';
-import { monthsBetween, type YearMonth } from '../shared/calendar.js';
+import { addMonths, monthsBetween, type YearMonth } from '../shared/calendar.js';
 import { todaysDollars, toCents } from '../shared/money.js';
 import { lowIncomeSuperOffset } from '../tax/low-income-super-offset.js';
 import { payCost } from '../tax/pay-cost.js';
 import { paysInYear } from '../tax/withholding.js';
 import { birthdayMonth } from './ages.js';
 import type { CheckedInputs } from './check-inputs.js';
+import { runCushionTrail } from './cushion-trail.js';
 import { extraSuperCoversLoanAt, firstYear, planRun, runLoans, runSuper, startsAfterRulesYear, yearsWithin, type LoansRun, type RunPlan, type SuperMonth } from './trails.js';
-import { superPaysLoan } from './super-pays-loan.js';
-import type { ChartMark, ChartRun, Flag, Money, SuperPaysLoan, TakeHomeChange, YearRow } from './types.js';
+import { superPaysLoan, type SuperPayment } from './super-pays-loan.js';
+import type { ChartMark, ChartRun, CushionPaysLoan, CushionTrail, Flag, Money, SuperPaymentMark, SuperPaysLoan, TakeHomeChange, YearRow } from './types.js';
 import type { YearFigures } from './yearly.js';
 
 /**
  * The simple version's chart run (the design log, "Engine changes"):
  * both trails from today to the loan's own end (C), with the run's own sums (`trails.ts`). The extra
  * amount stops after the goal month (B) in both trails. Today's dollars switch at the instrument's
- * "assumed retirement age": the visitor's retirement age, or 67 when none is entered.
+ * "assumed retirement age": the visitor's retirement age, or 67 when none is entered. With a cushion
+ * entered, a third trail is worked out beside them (`cushion-trail.ts`) and changes neither.
  *
  * Since step 4 (the target age gone, 2026-11-19) it is the engine's only run. The year rows, the
  * year flags, the pay change and the low income super tax offset's sum moved here from the old
@@ -137,15 +139,46 @@ function paysLoan(run: {
 	// no C ends at 60 and lands here too; checked inputs always have a C (the years left are capped).
 	if (start >= plan.months || loans.monthly[start - 1].superTrail.loan <= 0) return { kind: 'paidOffFirst' };
 
-	const unrestrictedRow = monthsBetween(inputs.today, birthdayMonth(inputs.birthMonth, rules.unrestrictedAccessAge.value));
 	const superAtStart = supers[start - 1].extra;
 	const owedAtStart = loans.monthly[start - 1].superTrail.loan;
+	const contributions = plan.monthly.map((month) => month.extraContribution);
+	const { paidOff, unrestricted, payments, atUnrestricted } = payFromSuper({ inputs, start, superAtStart, owedAtStart, offset: 0, contributions, repayment: loans.repayment, moneyAt, rules });
+	const atStart = moneyAt(start - 1);
+	return {
+		kind: 'paid',
+		start: { date: plan.monthly[start].date, row: start, why, unrestricted },
+		atStart: { super: atStart(superAtStart), owed: atStart(owedAtStart) },
+		payments,
+		atUnrestricted,
+		paidOff
+	};
+}
+
+/**
+ * The payments from super into one trail's loan from row `start` on, dated and rounded, for the super
+ * trail and the third trail alike. `contributions` are the new money into that trail's super in every
+ * month of the run, and `offset` the money in its offset from the start.
+ */
+function payFromSuper(from: {
+	inputs: CheckedInputs;
+	start: number;
+	superAtStart: number;
+	owedAtStart: number;
+	offset: number;
+	contributions: number[];
+	repayment: number;
+	moneyAt: (row: number) => (amount: number) => Money;
+	rules: Rules;
+}) {
+	const { inputs, start, moneyAt, rules } = from;
+	const unrestrictedRow = monthsBetween(inputs.today, birthdayMonth(inputs.birthMonth, rules.unrestrictedAccessAge.value));
 	const paid = superPaysLoan({
-		start: plan.monthly[start].date,
-		superAtStart,
-		owedAtStart,
-		contributions: plan.monthly.slice(start).map((month) => month.extraContribution),
-		repayment: loans.repayment,
+		start: addMonths(inputs.today, start),
+		superAtStart: from.superAtStart,
+		owedAtStart: from.owedAtStart,
+		offset: from.offset,
+		contributions: from.contributions.slice(start),
+		repayment: from.repayment,
 		loanRate: inputs.loanRate,
 		superReturn: inputs.superReturn,
 		share: rules.ttrMaximumDraw.value,
@@ -153,19 +186,88 @@ function paysLoan(run: {
 	});
 	// The repayments alone pay the loan off by C, and every payment only lowers it, so it is paid off
 	// within the run.
-	if (paid.paidOff === null) throw new Error("The super trail's loan was not paid off by C");
-	const mark = (payment: { date: YearMonth; monthsAfterStart: number; amount: number }) => {
+	if (paid.paidOff === null) throw new Error("The trail's loan was not paid off by C");
+	const mark = (payment: SuperPayment): SuperPaymentMark => {
 		const row = start + payment.monthsAfterStart;
 		return { date: payment.date, row, amount: moneyAt(row - 1)(payment.amount) };
 	};
-	const atStart = moneyAt(start - 1);
 	return {
-		kind: 'paid',
-		start: { date: plan.monthly[start].date, row: start, why, unrestricted: start >= unrestrictedRow },
-		atStart: { super: atStart(superAtStart), owed: atStart(owedAtStart) },
+		unrestricted: start >= unrestrictedRow,
 		payments: paid.payments.map(mark),
 		atUnrestricted: paid.atUnrestricted === null ? null : mark(paid.atUnrestricted),
-		paidOff: { date: paid.paidOff.date, row: start + paid.paidOff.monthsAfterStart, by: paid.paidOff.by }
+		paidOff: { date: paid.paidOff.date, row: start + paid.paidOff.monthsAfterStart, by: paid.paidOff.by },
+		leftForOffset: paid.leftForOffset
+	};
+}
+
+/**
+ * The third trail (`cushion-trail.ts`), dated, rounded and brought back to today's dollars like the other
+ * two, and how super could pay off what it owes beyond its offset: from the later of the 60th-birthday
+ * month and the month after its goal month, unless the offset alone covers the loan before that.
+ */
+function cushionTrail(run: {
+	inputs: CheckedInputs;
+	cushion: number;
+	loans: LoansRun;
+	mark: (date: YearMonth | null) => ChartMark | null;
+	moneyAt: (row: number) => (amount: number) => Money;
+	rules: Rules;
+}): CushionTrail {
+	const { inputs, cushion, loans, mark, moneyAt, rules } = run;
+	const third = runCushionTrail(loans, cushion, inputs.loanBalance, inputs.loanRate, inputs.superReturn);
+	const goal = mark(third.goalAt);
+
+	const paysLoan = (): CushionPaysLoan => {
+		if (goal === null) return { kind: 'noGoal' };
+		const sixty = monthsBetween(inputs.today, birthdayMonth(inputs.birthMonth, rules.preservationAge.value));
+		const start = Math.max(sixty, goal.row + 1);
+		// Never null: this trail owes no more than the super trail, whose loan is gone by C.
+		const covered = mark(third.offsetCoversLoanAt);
+		if (covered !== null && covered.row < start) return { kind: 'offsetFirst', at: covered };
+		// The cushion is full by now: until it is, nothing is in super, and the goal month is the month
+		// the offset alone covers the loan. So the offset is the same in every month from here.
+		const before = third.monthly[start - 1];
+		const { paidOff, leftForOffset, unrestricted, payments, atUnrestricted } = payFromSuper({
+			inputs,
+			start,
+			superAtStart: before.extra,
+			owedAtStart: before.loan,
+			offset: before.offset,
+			contributions: third.monthly.map((month) => month.intoSuper),
+			repayment: loans.repayment,
+			moneyAt,
+			rules
+		});
+		const atStart = moneyAt(start - 1);
+		// A payment is made on the first of its month, worth what it is at the end of the month before.
+		const atPaidOff = moneyAt(paidOff.by === 'payment' ? paidOff.row - 1 : paidOff.row);
+		return {
+			kind: 'paid',
+			start: { date: addMonths(inputs.today, start), row: start, why: goal.row + 1 > sixty ? 'afterGoal' : 'sixty', unrestricted },
+			atStart: { super: atStart(before.extra), offset: atStart(before.offset), owed: atStart(before.loan) },
+			payments,
+			atUnrestricted,
+			paidOff: { ...paidOff, fromOffset: atPaidOff(leftForOffset) }
+		};
+	};
+
+	return {
+		cushionFull: mark(third.filledAt),
+		months: third.monthly.map((month, row) => {
+			const money = moneyAt(row);
+			const planned = loans.plan.monthly[row];
+			return {
+				date: planned.date,
+				offset: money(month.offset),
+				tested: money(month.extra),
+				loan: money(month.loan),
+				interest: toCents(month.interest),
+				// The extra amount takes the same out of pay wherever it goes, so in all three trails it is the deposit.
+				outOfPay: toCents(month.forLoan + planned.deposit)
+			};
+		}),
+		goal,
+		superPaysLoan: paysLoan()
 	};
 }
 
@@ -239,7 +341,9 @@ export function buildChart(inputs: CheckedInputs, ends: YearMonth | null, rules:
 			goal: goal === null ? null : { ...goal, offsetCoversLoan: loans.offsetCoversLoanAt !== null },
 			loanEnds: mark(ends),
 			assumedRetirementAge: { age, date: switchDate },
-			superPaysLoan: paysLoan({ inputs, plan, loans, supers, a, moneyAt, rules })
+			superPaysLoan: paysLoan({ inputs, plan, loans, supers, a, moneyAt, rules }),
+			// With no cushion the field is not there at all.
+			...(inputs.cushion === null ? {} : { cushionTrail: cushionTrail({ inputs, cushion: inputs.cushion, loans, mark, moneyAt, rules }) })
 		}
 	};
 }

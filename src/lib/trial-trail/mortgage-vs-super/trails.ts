@@ -172,7 +172,7 @@ export function monthlySuperRate(superReturn: number): number {
 }
 
 export interface SuperMonth {
-	/** Super from the tested amount: the super trail only. */
+	/** Super from the tested amount: in the super trail, and in the third trail once its cushion is full. */
 	extra: number;
 }
 
@@ -182,7 +182,7 @@ export interface SuperMonth {
  * the rest of the balance is not followed: no figure on the page reads it, and the super balance
  * field went with it (the owner, 2026-11-21).
  */
-export function runSuper(plan: RunPlan, superReturn: number): SuperMonth[] {
+export function runSuper(plan: Pick<RunPlan, 'monthly'>, superReturn: number): SuperMonth[] {
 	const growth = 1 + monthlySuperRate(superReturn);
 	const monthly: SuperMonth[] = [];
 	let extra = 0;

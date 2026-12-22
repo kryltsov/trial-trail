@@ -38,6 +38,12 @@ export interface MortgageVsSuperInputs {
 	loanYearsLeft: number;
 	/** The extra amount to test, a year, before tax. */
 	extraPerYear: number;
+	/**
+	 * The cushion, in dollars: what the offset is to hold in the third trail before the extra amount
+	 * goes to super instead. The balance in the account on the day, not today's dollars. Left out
+	 * or 0, there is no third trail.
+	 */
+	cushion?: number;
 	loanRate: number;
 	superReturn: number;
 	/** Grows the salary and the cap, and brings amounts up to the retirement age back to today's dollars. */
@@ -186,6 +192,43 @@ export interface ChartRun {
 	assumedRetirementAge: { age: number; date: YearMonth };
 	/** How super could pay off what the super trail owes, once it can go toward the loan (`super-pays-loan.ts`). */
 	superPaysLoan: SuperPaysLoan;
+	/** The third trail. Only there when a cushion is entered: with none, the run has no such field. */
+	cushionTrail?: CushionTrail;
+}
+
+/**
+ * The third trail (`cushion-trail.ts`): the extra amount goes into the offset until it holds the cushion,
+ * then into super. It stops after B, as in the other two trails.
+ */
+export interface CushionTrail {
+	/**
+	 * The month the cushion fills. Null when it never fills by B: the third trail is then the offset
+	 * trail in every month, with nothing in super.
+	 */
+	cushionFull: ChartMark | null;
+	/** Each month after its sums, row for row with `ChartRun.months`. */
+	months: CushionMonth[];
+	/**
+	 * The goal month: the first month the offset and the super from the extra amount together are at
+	 * least what this trail owes, while something is owed. It can fall before or after A and B. Null
+	 * when it never comes, as with no extra amount.
+	 */
+	goal: ChartMark | null;
+	/** How super could pay off what this trail owes beyond the money in its offset. */
+	superPaysLoan: CushionPaysLoan;
+}
+
+/**
+ * `offset` and `tested`: the money in the offset, and the super from the extra amount. `loan`: what this
+ * trail owes. `interest` and `outOfPay`, in dollars of the day, as in the other trails (`ChartMonth`).
+ */
+export interface CushionMonth {
+	date: YearMonth;
+	offset: Money;
+	tested: Money;
+	loan: Money;
+	interest: number;
+	outOfPay: number;
 }
 
 /**
@@ -221,6 +264,28 @@ export type SuperPaysLoan =
 	  }
 	| { kind: 'paidOffFirst' }
 	| { kind: 'noA' };
+
+/**
+ * Paying off the third trail's loan from super, by the rules of `SuperPaysLoan`. The loan could be paid
+ * off once the money in the offset covers what is left, so super pays only what is owed beyond it.
+ * - `paid`: a pension starts in `start`, the later of the 60th-birthday month (`sixty`) and the month
+ *   after the goal month (`afterGoal`). `paidOff` is the month the offset covers the rest, by a payment
+ *   from super or by the normal repayments, and `fromOffset` what is still owed then.
+ * - `offsetFirst`: the offset alone covers what is owed, first in `at`, before super could be used.
+ *   Offset money can be used at any age. Also when the cushion never fills: `at` is then B.
+ * - `noGoal`: there is no goal month.
+ */
+export type CushionPaysLoan =
+	| {
+			kind: 'paid';
+			start: { date: YearMonth; row: number; why: 'sixty' | 'afterGoal'; unrestricted: boolean };
+			atStart: { super: Money; offset: Money; owed: Money };
+			payments: SuperPaymentMark[];
+			atUnrestricted: SuperPaymentMark | null;
+			paidOff: ChartMark & { by: 'payment' | 'repayments'; fromOffset: Money };
+	  }
+	| { kind: 'offsetFirst'; at: ChartMark }
+	| { kind: 'noGoal' };
 
 export type ChartOutcome =
 	| { ok: false; problems: Problem[] }

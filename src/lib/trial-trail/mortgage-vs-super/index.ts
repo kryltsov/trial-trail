@@ -10,7 +10,8 @@ import { capRoom } from './yearly.js';
 
 /**
  * Mortgage vs Super: one extra before-tax amount a year followed down two trails, into the
- * mortgage offset or into super by salary sacrifice, month by month.
+ * mortgage offset or into super by salary sacrifice, month by month. With a cushion entered, it is
+ * followed down a third: into the offset until it holds the cushion, then into super.
  *
  * The engine returns numbers and codes. It makes no sentence a visitor reads, applies no value
  * the visitor has not set (the one exception is the law's: with no retirement age entered, today's
@@ -26,8 +27,13 @@ import { capRoom } from './yearly.js';
  *   5. For each month to C: both loans, super, and the month's new money (`trails.ts`). From the
  *      month after the goal month (B), the first in which the offset is at least what the offset
  *      trail owes, the extra amount is added in neither trail.
- *   6. Each month's figures in today's dollars, the months of A, B and C, and the flags
+ *   6. With a cushion entered, the third trail (`cushion-trail.ts`), from the same plan, so its extra
+ *      amount stops after B too: where each month's extra amount goes, its loan, its super, the month
+ *      the cushion fills and its goal month.
+ *   7. Each month's figures in today's dollars, the months of A, B and C, and the flags
  *      (`chart.ts`).
+ *   8. How super could pay off what the super trail owes, and what the third trail owes beyond its
+ *      offset (`super-pays-loan.ts`).
  */
 
 export { minimumRepayment } from './loan.js';

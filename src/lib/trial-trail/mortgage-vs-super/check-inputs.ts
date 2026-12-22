@@ -20,10 +20,12 @@ const LOWEST_GROWTH = -0.5;
 
 /**
  * The inputs, complete, with the salary the run uses. The retirement age is the visitor's, or null
- * when left blank: today's dollars then switch at the rules' assumed retirement age, 67.
+ * when left blank: today's dollars then switch at the rules' assumed retirement age, 67. The cushion is
+ * null when left blank or 0: there is then no third trail.
  */
-export interface CheckedInputs extends Omit<MortgageVsSuperInputs, 'retirementAge'> {
+export interface CheckedInputs extends Omit<MortgageVsSuperInputs, 'retirementAge' | 'cushion'> {
 	retirementAge: number | null;
+	cushion: number | null;
 	/** The salary a year before tax the run uses: the visitor's, or the lowest that matches. */
 	salary: number;
 	/** The lowest and highest salaries that give the take-home pay. Null when none does. */
@@ -96,6 +98,9 @@ export function checkInputs(entered: AsEntered<MortgageVsSuperInputs>, rules: Ru
 	const retirementAge = entered.retirementAge;
 	if (!isBlank(retirementAge) && (!isNumber(retirementAge) || retirementAge < preservationAge || retirementAge > OLDEST_RETIREMENT_AGE)) outOfRange('retirementAge');
 
+	// The cushion may stay blank or be 0: there is then no third trail. It is never less than nothing.
+	if (!isBlank(entered.cushion) && (!isNumber(entered.cushion) || entered.cushion < 0)) outOfRange('cushion');
+
 	// The corrected salary may stay blank too.
 	if (!isBlank(entered.salaryBeforeTax) && (!isNumber(entered.salaryBeforeTax) || entered.salaryBeforeTax <= 0)) outOfRange('salaryBeforeTax');
 
@@ -118,6 +123,7 @@ export function checkInputs(entered: AsEntered<MortgageVsSuperInputs>, rules: Ru
 		inputs: {
 			...complete,
 			retirementAge: isNumber(complete.retirementAge) ? complete.retirementAge : null,
+			cushion: isNumber(complete.cushion) && complete.cushion > 0 ? complete.cushion : null,
 			salary,
 			salaryLowest: workedBack?.lowest ?? null,
 			salaryHighest: workedBack?.highest ?? null,
