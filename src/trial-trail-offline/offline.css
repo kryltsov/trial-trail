@@ -5,7 +5,7 @@
  *    out here as it does on the site.
  * 2. The site's colour names, with their light values and, when the computer is set to dark, their
  *    dark ones (the plan, F40: the download follows the computer's setting). The values are copied
- *    from the hosting website's colours, checked 2026-11-02. The tool reads only these five, and its two chart
+ *    from the hosting website's colours, checked 2026-11-02. The tool reads only these five, and its three chart
  *    colours.
  * 3. The page around the tool. Paper is dark ink on white whatever the screen showed: the tool's
  *    own print rules see to its parts, and the page's background is white.
@@ -28,9 +28,10 @@
 		--muted: oklch(0.269 0 0);
 		--muted-foreground: oklch(0.708 0 0);
 		--border: oklch(0.269 0 0);
-		/* The darker steps of the two chart colours, named in the tool's own styles. */
+		/* The dark steps of the three chart colours, named in the tool's own styles. */
 		--tt-super-colour: #3987e5;
 		--tt-offset-colour: #d95926;
+		--tt-cushion-colour: #d67cab;
 	}
 }
 

@@ -32,6 +32,9 @@
 		color: var(--tt-super, #2a78d6);
 	}
 	.tt-point[data-point='B'] .tt-point-dot {
-		color: var(--tt-offset, #eb6834);
+		color: var(--tt-offset, #d95926);
+	}
+	.tt-point[data-point='D'] .tt-point-dot {
+		color: var(--tt-cushion, #a23a78);
 	}
 </style>

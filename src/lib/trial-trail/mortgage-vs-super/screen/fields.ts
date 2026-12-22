@@ -3,8 +3,8 @@ import type { PayFrequency, YearMonth } from '../types.js';
 import { typedFigure, wholeNumber } from './format.js';
 
 /**
- * The eleven fields of the Mortgage vs Super screen (the retirement age may be left blank; the super
- * balance went in step 4, the owner, 2026-11-21): what each holds, what its slider covers and
+ * The twelve fields of the Mortgage vs Super screen (the offset cushion and the retirement age may be
+ * left blank; the super balance went in step 4, the owner, 2026-11-21): what each holds, what its slider covers and
  * which button figures its drawer offers. No wording is here: every label, hint and drawer is in
  * `text.ts`, under the field's id.
  *
@@ -19,6 +19,7 @@ export type FieldId =
 	| 'loanBalance'
 	| 'loanYearsLeft'
 	| 'extraPerYear'
+	| 'cushion'
 	| 'loanRate'
 	| 'superReturn'
 	| 'wageGrowth'
@@ -58,8 +59,8 @@ export interface FieldSpec extends Range {
 	/** The extra amount in its spare form: what the visitor could spare from each pay, after tax. */
 	spareForm?: true;
 	/**
-	 * A field the results do not wait for: left blank, the engine uses the law's figure. Only the
-	 * retirement age (step 4 of the simple version, the owner, 2026-11-19): blank is 67.
+	 * A field the results do not wait for. The retirement age (step 4 of the simple version, the
+	 * owner, 2026-11-19): blank is the law's 67. The offset cushion: blank is no third trail.
 	 */
 	optional?: true;
 }
@@ -99,6 +100,9 @@ export const FIELDS: FieldSpec[] = [
 	{ id: 'loanYearsLeft', group: 'yours', unit: 'years', min: 1, max: 30, step: 1 },
 	// The slider ends at the cap until the room under it is known: see `sliderRange`.
 	{ id: 'extraPerYear', group: 'yours', unit: 'dollars', min: 0, max: 0, step: 500 },
+	// Optional: blank, or $0, is no third trail. Signed, so a figure under $0 reaches the engine and is
+	// refused with its own sentence, where an unsigned box would read it as blank and say nothing.
+	{ id: 'cushion', group: 'yours', unit: 'dollars', signed: true, optional: true, min: 0, max: 200_000, step: 1000 },
 	{
 		id: 'loanRate',
 		group: 'assumption',
@@ -124,7 +128,7 @@ export const FIELDS: FieldSpec[] = [
 	{ id: 'retirementAge', group: 'assumption', unit: 'age', optional: true, min: 0, max: 0, step: 1 }
 ];
 
-/** The fields the results wait for: every one but the retirement age. */
+/** The fields the results wait for: every one but the offset cushion and the retirement age. */
 export const NEEDED_FIELDS: FieldSpec[] = FIELDS.filter((field) => !field.optional);
 
 /**

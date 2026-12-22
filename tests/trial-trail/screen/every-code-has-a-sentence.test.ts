@@ -42,7 +42,7 @@ describe('Every problem code and every flag code has a sentence', () => {
 	});
 
 	it('a figure out of range gets a sentence for each of the engine\'s inputs', () => {
-		const fields = ['today', 'pay', 'retirementAge', 'existingSacrificePerYear', 'loanBalance', 'loanYearsLeft', 'extraPerYear', 'loanRate', 'superReturn', 'wageGrowth', 'priceGrowth', 'salaryBeforeTax'];
+		const fields = ['today', 'pay', 'retirementAge', 'existingSacrificePerYear', 'loanBalance', 'loanYearsLeft', 'extraPerYear', 'cushion', 'loanRate', 'superReturn', 'wageGrowth', 'priceGrowth', 'salaryBeforeTax'];
 		expect(Object.keys(TEXT.problems.INPUT_OUT_OF_RANGE).sort()).toEqual([...fields].sort());
 		// The month of birth has three sentences of its own, one for each way it can be out of range (step 5k).
 		expect(Object.keys(TEXT.birthMonth.refused).sort()).toEqual(['afterToday', 'over', 'under']);

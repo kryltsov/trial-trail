@@ -71,7 +71,7 @@
 	import BirthMonthField from './BirthMonthField.svelte';
 	import Field from './Field.svelte';
 	import { FIELDS, NEEDED_FIELDS, SALARY_FIELD, sliderRange, type FieldSpec, type NumberFieldId } from './fields.js';
-	import { heldChartHeight, holdMode, isHeld, keptChartHeight, resultsBeside, twoColumns, unhide, wholeHeld, type HoldMode } from './hold.js';
+	import { heldChartHeight, holdMode, isHeld, keptChartHeight, READING_ROWS, resultsBeside, twoColumns, unhide, wholeHeld, type HoldMode } from './hold.js';
 	import HowItWorks from './HowItWorks.svelte';
 	import { POINT_DOT } from './point.js';
 	import LocalNote from './LocalNote.svelte';
@@ -456,13 +456,15 @@
 		const chartHeight = chart.getBoundingClientRect().height + parseFloat(getComputedStyle(chart).marginTop) - grown;
 		const all = chartHeight + lines.getBoundingClientRect().height;
 		const header = headerLine();
-		holdFits = holdMode({ window: window.innerHeight, header, chart: chartHeight, all });
-		sizeHeldChart({ width, around: all - own, header, lines });
+		const line = lines.querySelector('li, p');
+		const row = line ? parseFloat(getComputedStyle(line).lineHeight) || 0 : 0;
+		holdFits = holdMode({ window: window.innerHeight, header, chart: chartHeight, all, reading: READING_ROWS * row });
+		sizeHeldChart({ width, around: all - own, header, reserve: row });
 		checkHeld();
 	}
 
 	/** The held chart's height (step 15): afresh after an event, kept between them. */
-	function sizeHeldChart({ width, around, header, lines }: { width: number; around: number; header: number; lines: HTMLElement }) {
+	function sizeHeldChart({ width, around, header, reserve }: { width: number; around: number; header: number; reserve: number }) {
 		const event = `${window.innerWidth} x ${window.innerHeight}, ${drawerOpen ? 'open' : 'closed'}, ${holding}, ${width}`;
 		if (holding !== 'all') {
 			chartTall = null;
@@ -470,8 +472,6 @@
 			return;
 		}
 		if (event !== chartFor || chartTall === null) {
-			const line = lines.querySelector('li, p');
-			const reserve = line ? parseFloat(getComputedStyle(line).lineHeight) || 0 : 0;
 			chartTall = heldChartHeight({ window: window.innerHeight, header, around, reserve, width });
 			chartFor = event;
 		} else {
@@ -502,15 +502,16 @@
 		if (columns.length !== 2 || !(columns[1] > 0)) return;
 		const one = (columns[1] + gutter) / (frame.classList.contains('tt-whole') ? 2 : 1);
 		const header = headerLine();
+		const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
 		wholeFits = twoColumns({
 			window: window.innerHeight,
 			header,
-			rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
+			rem,
 			results: resultsBeside({ frame: columns[0] + gap + columns[1], gap, drawer: one, gutter }),
 			text: parseFloat(getComputedStyle(heading).maxWidth)
 		});
 		if (sliderPressed) return;
-		wholeHeldNow = wholeHeld({ window: window.innerHeight, header, halves: halves.map((half) => half.getBoundingClientRect().height) });
+		wholeHeldNow = wholeHeld({ window: window.innerHeight, header, rem, halves: halves.map((half) => half.getBoundingClientRect().height) });
 	}
 
 	/** The element that is held: the part with its lines, or the chart alone. */
@@ -928,9 +929,12 @@
 		--tt-muted: var(--muted-foreground, #595959);
 		--tt-line: var(--border, #d9d9d9);
 		--tt-soft: var(--muted, #f4f4f4);
-		/* The two trails on every chart. A host can set its own; the dark steps are #3987e5 and #d95926. */
+		/* The trails on every chart, the third one's only with a cushion. A host can set its own; the dark
+		   steps are #3987e5, #d95926 and #d67cab. The orange was #eb6834 in light until the shaded years
+		   were measured: it was 2.78:1 on them, under WCAG 1.4.11's 3:1. */
 		--tt-super: var(--tt-super-colour, #2a78d6);
-		--tt-offset: var(--tt-offset-colour, #eb6834);
+		--tt-offset: var(--tt-offset-colour, #d95926);
+		--tt-cushion: var(--tt-cushion-colour, #a23a78);
 		/* What a button does under the pointer (step 10 of the simple version, the owner, 2026-11-23):
 		   the fills it takes on hover and while pressed, mixed from the two colours above so they hold in
 		   light and in dark; how long a change of colour takes; how far a pressed button moves down. The
@@ -946,9 +950,9 @@
 		   filled box, a warm sand mixed into the page colour. On white it is #f6f1e8; on a dark
 		   page the same warm tint. Neither trail's colour. Set here so the moved walk has it. */
 		--tt-note: color-mix(in oklab, #d2ba8d 20%, var(--tt-bg));
-		/* B's dot inside those boxes (the owner, 2026-11-24): the offset trail's orange one step deeper,
-		   its dark-mode step, because #eb6834 on the box is 2.84:1, under step 11's 3:1 for a point's dot
-		   (WCAG 1.4.11); #d95926 is 3.45:1 on it in light, and 3.82:1 on the dark box. */
+		/* B's dot inside those boxes (the owner, 2026-11-24): #d95926 whatever orange a host sets, because
+		   a lighter one can fall under step 11's 3:1 for a point's dot on the box (WCAG 1.4.11). It is
+		   3.45:1 on the box in light, and 3.82:1 on the dark box. */
 		--tt-offset-on-note: #d95926;
 		color: var(--tt-fg);
 		font-size: 1rem;
@@ -1034,7 +1038,7 @@
 		color: var(--tt-super, #2a78d6);
 	}
 	.tt-trails li[data-trail='offset'] .tt-trail-bullet {
-		color: var(--tt-offset, #eb6834);
+		color: var(--tt-offset, #d95926);
 	}
 	.tt-privacy {
 		padding: 0.6rem 0.75rem;
@@ -1477,8 +1481,8 @@
 		/* While the result is held (`tt-hold-all` or `tt-hold-chart`, set by the script only while the
 		   drawer is open, a result is shown, the screen is wide and nothing is being printed), the grid
 		   gives the results their own rows: "Results", the scenario line, the room the part is held in
-		   (`data-hold`, beside the drawer: it takes what the drawer adds), the lines (used only while the
-		   chart is held alone), and everything after (`.tt-after`), the last two below the drawer. The
+		   (`data-hold`, beside the drawer: it takes what the drawer adds), and everything after
+		   (`.tt-after`), below the drawer. The
 		   results column, its first section and the chart's block each lend these rows to what is in
 		   them (subgrids), so none needs `display: contents` (the section keeps its region). A held box
 		   is held inside its parent's box, which ends where the drawer ends, so it lets go there. The
@@ -1490,14 +1494,13 @@
 			overflow-anchor: none;
 		}
 		.tt[data-open-view='calculator'] .tt-frame:is(.tt-hold-all, .tt-hold-chart) {
-			grid-template-rows: auto auto auto auto 1fr auto auto;
+			grid-template-rows: auto auto auto auto 1fr auto;
 			grid-template-areas:
 				'above .'
 				'title controls'
 				'heading controls'
 				'scenario controls'
 				'room controls'
-				'lines .'
 				'after .';
 		}
 		.tt-frame:is(.tt-hold-all, .tt-hold-chart) .tt-results-col {
@@ -1508,7 +1511,7 @@
 			grid-template-columns: minmax(0, 1fr);
 		}
 		.tt-frame:is(.tt-hold-all, .tt-hold-chart) :global(.tt-results:not(.tt-more)) {
-			grid-row: 1 / 5;
+			grid-row: 1 / 4;
 			display: grid;
 			grid-template-rows: subgrid;
 			grid-template-columns: minmax(0, 1fr);
@@ -1517,7 +1520,7 @@
 			grid-row: 1;
 		}
 		.tt-frame:is(.tt-hold-all, .tt-hold-chart) :global([data-block='chart']) {
-			grid-row: 2 / 5;
+			grid-row: 2 / 4;
 			display: grid;
 			grid-template-rows: subgrid;
 			grid-template-columns: minmax(0, 1fr);
@@ -1529,7 +1532,7 @@
 			grid-row: 2;
 		}
 		.tt-frame:is(.tt-hold-all, .tt-hold-chart) .tt-after {
-			grid-row: 5;
+			grid-row: 4;
 		}
 		/* All of it held: the chart, its lines and the today's-dollars line, below the host's header,
 		   over the heading and the scenario line as they pass under it, on the page's background. */
@@ -1540,21 +1543,18 @@
 			z-index: 1;
 			background: var(--tt-bg);
 		}
-		/* Only the chart held (a window too short for its lines): the part's two boxes give way (plain
-		   divs, so nothing is lost to a screen reader); the chart's own room is the part's room, and the
-		   lines and the today's-dollars line go to the row after it, below the drawer, so the chart too
-		   lets go where the drawer ends. */
-		.tt-hold-chart :global([data-hold]),
-		.tt-hold-chart :global([data-held]) {
+		/* Only the chart held (a window too short for its lines): the two boxes around it give way (plain
+		   divs, so nothing is lost to a screen reader), so the chart is held in the part's whole room and
+		   lets go where the drawer ends. Its lines and the today's-dollars line come straight after it
+		   and pass under it as the page scrolls; the window always leaves room to read them below it
+		   (`READING_ROWS`). */
+		.tt-hold-chart :global([data-held]),
+		.tt-hold-chart :global([data-chart-room]) {
 			display: contents;
 		}
-		.tt-hold-chart :global([data-chart-room]) {
-			grid-row: 2;
-		}
-		.tt-hold-chart :global([data-hold-lines]) {
-			grid-row: 3;
-		}
 		.tt-hold-chart :global([data-chart-room] > .tt-simple) {
+			/* Keeps the shadow's negative margin inside, so the lines after it are not pulled up. */
+			display: flow-root;
 			margin-top: 0;
 			padding-top: 0.75rem;
 		}
@@ -1582,8 +1582,7 @@
 		   held part's foot is the room's foot, so the whole shadow is cut there and then, by the layout,
 		   before the script has noticed; inside the room there is only the room. `clip` makes no scroll
 		   box, so the part is still held by the page's scroll, and the sides are not cut. */
-		.tt-hold-all :global([data-hold]),
-		.tt-hold-chart :global([data-chart-room]) {
+		.tt-frame:is(.tt-hold-all, .tt-hold-chart) :global([data-hold]) {
 			overflow: visible clip;
 		}
 		.tt-is-held.tt-hold-all :global([data-held])::after,
@@ -1612,8 +1611,8 @@
 			align-items: start;
 			background: linear-gradient(var(--tt-line), var(--tt-line)) calc(var(--tt-drawer) - 1px) 0 / 1px 100% no-repeat, var(--tt-bg);
 		}
-		/* Step 18b: a figure changed since the layout was decided has made the taller half too tall for
-		   the window (`tt-whole-loose`, set by the script, `wholeHeld`). The drawer keeps its two columns
+		/* Step 18b: a window with room for two columns but not for the tallest drawer
+		   (`tt-whole-loose`, set by the script, `wholeHeld`). The drawer keeps its two columns
 		   and moves with the page, as the one-column drawer does, so its last lines can be scrolled to. */
 		.tt-whole.tt-whole-loose .tt-fields {
 			position: relative;
@@ -1795,7 +1794,8 @@
 			--tt-line: #b3b3b3;
 			--tt-soft: #f2f2f2;
 			--tt-super: #2a78d6;
-			--tt-offset: #eb6834;
+			--tt-offset: #d95926;
+			--tt-cushion: #a23a78;
 			background: #fff;
 		}
 		.tt-intro {
@@ -1855,8 +1855,8 @@
 		.tt-frame:is(.tt-hold-all, .tt-hold-chart) .tt-results-col,
 		.tt-frame:is(.tt-hold-all, .tt-hold-chart) :global(.tt-results:not(.tt-more)),
 		.tt-frame:is(.tt-hold-all, .tt-hold-chart) :global([data-block='chart']),
-		.tt-hold-chart :global([data-hold]),
-		.tt-hold-chart :global([data-held]) {
+		.tt-hold-chart :global([data-held]),
+		.tt-hold-chart :global([data-chart-room]) {
 			display: block;
 		}
 		.tt-hold-all :global([data-held]),
@@ -1867,8 +1867,7 @@
 		.tt-hold-chart :global([data-chart-room] > .tt-simple)::after {
 			content: none;
 		}
-		.tt-hold-all :global([data-hold]),
-		.tt-hold-chart :global([data-chart-room]) {
+		.tt-frame:is(.tt-hold-all, .tt-hold-chart) :global([data-hold]) {
 			overflow: visible;
 		}
 		/* The drawer in two columns (step 14) is for the screen too: the script lifts it while printing,

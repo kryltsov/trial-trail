@@ -44,7 +44,7 @@ describe('The trail lines are a list with dot bullets', () => {
 
 	it("the dot's colour is its trail's, and the list sets its own style", () => {
 		expect(css.find((r) => r.selector === ".tt-trails li[data-trail='super'] .tt-trail-bullet")?.declarations).toBe('color: var(--tt-super, #2a78d6);');
-		expect(css.find((r) => r.selector === ".tt-trails li[data-trail='offset'] .tt-trail-bullet")?.declarations).toBe('color: var(--tt-offset, #eb6834);');
+		expect(css.find((r) => r.selector === ".tt-trails li[data-trail='offset'] .tt-trail-bullet")?.declarations).toBe('color: var(--tt-offset, #d95926);');
 		expect(css.find((r) => r.selector === '.tt-trails')?.declarations).toContain('list-style: none;');
 	});
 

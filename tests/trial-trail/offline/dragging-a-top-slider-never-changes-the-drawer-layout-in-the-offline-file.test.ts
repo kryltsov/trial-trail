@@ -20,10 +20,11 @@ import { frames, layoutChanges, layoutOf, slowDrag, typeSpareExample, watchLayou
  * - no change at all of the frame's layout (one or two columns, held or moving with the page, what the
  *   results hold), however brief, during the drags or after the release;
  * - the dragged slider's thumb never moves up or down the window;
- * - after the release at $20,000 on the owner's room, two columns, held, every field of "Your own
- *   figures" in the window.
+ * - after the release at $20,000 on a window tall enough for it (2540 x 1400), two columns, held,
+ *   every field of "Your own figures" in the window. On the owner's window and room the drawer, one
+ *   field taller with the offset cushion, is in two columns that move with the page.
  *
- * Windows: 2540 x 1275 (the owner's window; the offline file has no header, so it has 64 px more
+ * Windows: 2540 x 1400 (the tallest drawer fits); 2540 x 1275 (the owner's window; the offline file has no header, so it has 64 px more
  * room than the site and never switched even before); 2540 x 1211 (the owner's 1,187 px of room in
  * the offline file: before step 18b this one flickered and ended in one column); and 1920 x 1080 (one
  * column, step 12's held result).
@@ -41,8 +42,9 @@ afterAll(async () => {
 const spread = (tops: number[]) => Math.max(...tops) - Math.min(...tops);
 
 for (const { width, height, after } of [
-	{ width: 2540, height: 1275, after: 'tt-whole' },
-	{ width: 2540, height: 1211, after: 'tt-whole' },
+	{ width: 2540, height: 1400, after: 'tt-whole' },
+	{ width: 2540, height: 1275, after: 'tt-whole tt-whole-loose' },
+	{ width: 2540, height: 1211, after: 'tt-whole tt-whole-loose' },
 	{ width: 1920, height: 1080, after: null }
 ]) {
 	describe(`At ${width} x ${height}`, () => {
@@ -62,7 +64,7 @@ for (const { width, height, after } of [
 			});
 		}
 
-		it('the salary sacrifice released at $20,000: no change of layout during the drag or after the release' + (after ? '; two columns, held, every field of "Your own figures" in the window' : ''), async () => {
+		it('the salary sacrifice released at $20,000: no change of layout during the drag or after the release' + (after === 'tt-whole' ? '; two columns, held, every field of "Your own figures" in the window' : after ? '; two columns, moving with the page' : ''), async () => {
 			const { context, page } = await session.open({ width, height });
 			await typeSpareExample(page);
 			await frames(page);
@@ -75,7 +77,7 @@ for (const { width, height, after } of [
 			expect(await layoutChanges(page)).toEqual([]);
 			expect(await layoutOf(page)).toBe(before);
 			expect(spread(tops)).toBeLessThanOrEqual(0.5);
-			if (after) {
+			if (after === 'tt-whole') {
 				// Scrolled down the page, where the drawer is held at the window's top.
 				await page.evaluate(() => window.scrollTo(0, 2000));
 				await frames(page);
@@ -90,6 +92,8 @@ for (const { width, height, after } of [
 					expect(field.bottom, field.id).toBeLessThanOrEqual(height);
 				}
 				expect(await page.locator('[data-column="controls"]').evaluate((el) => getComputedStyle(el).position)).toBe('sticky');
+			} else if (after) {
+				expect(await page.locator('[data-column="controls"]').evaluate((el) => getComputedStyle(el).position)).not.toBe('sticky');
 			}
 			await context.close();
 		});

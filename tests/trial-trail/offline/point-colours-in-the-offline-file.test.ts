@@ -18,8 +18,8 @@ import { offlineSession, refusedOn, styledOn, typeFirstExample, type OfflineSess
  *
  * Step 13 (the owner, 2026-11-24): a point line's own mark has no dot in its text; its bullet is the
  * dot, so the bullet is read in its place, with the same colours and the same 3:1. Inside the walk's
- * boxes B's dot is one step deeper (`--tt-offset-on-note`), as the trail's orange is 2.84:1 on the
- * box's fill.
+ * boxes B's dot is `--tt-offset-on-note`, which is now the trail's own orange in light too: that
+ * orange was 2.84:1 on the box's fill, and was made one step deeper everywhere.
  */
 let session: OfflineSession;
 
@@ -146,8 +146,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
 			const inWalk = marks.words.filter((word) => word.inNote);
 			expect(inWalk.some((word) => word.letter === 'B')).toBe(true);
 			expect(marks.words.filter((word) => word.bullet).map((word) => word.letter)).toEqual(expect.arrayContaining(['A', 'B', 'C']));
-			// In light the deeper orange differs from the trail's; in dark the trail's is already that step.
-			if (colorScheme === 'light') expect(marks.tool.offsetOnNote).not.toEqual(marks.tool.offset);
+			// The trail's orange is the one the boxes use, light and dark.
+			expect(marks.tool.offsetOnNote).toEqual(marks.tool.offset);
 			expectColoured(marks, 'the walk');
 			await context.close();
 		});

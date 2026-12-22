@@ -59,8 +59,8 @@
 	const isSet = $derived(value !== null);
 	const boxId = $derived(`tt-${spec.id}-box`);
 	const hintId = $derived(`tt-${spec.id}-hint`);
-	/** Blank: "Not set"; for the optional retirement age, the 67 it stands for (step 4), as the assumptions table says. */
-	const blank = $derived(spec.optional ? TEXT.statements.assumptions.retirementBlank(FACTS.assumedRetirementAge) : TEXT.common.notSet);
+	/** Blank: "Not set"; for the retirement age, the 67 it stands for (step 4), as the assumptions table says. */
+	const blank = $derived(spec.id === 'retirementAge' ? TEXT.statements.assumptions.retirementBlank(FACTS.assumedRetirementAge) : TEXT.common.notSet);
 	const shown = $derived(value === null ? blank : show(value, spec));
 
 	// The slider is handed its ends and its step as plain numbers, not as the `range` object. The
@@ -183,7 +183,8 @@
 	onDestroy(() => stopListening());
 </script>
 
-<div class="tt-field" data-field={spec.id} data-set={isSet}>
+<!-- A cushion left blank, or at $0, is no third trail, so there is nothing of it to print. -->
+<div class="tt-field" class:tt-screen={spec.id === 'cushion' && !value} data-field={spec.id} data-set={isSet}>
 	<div class="tt-field-top">
 		<label for={boxId}>{label}</label>
 		<span class="tt-field-now" aria-hidden="true" data-widest={widest}><span>{shown}</span></span>

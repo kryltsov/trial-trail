@@ -12,11 +12,13 @@ import { boxOf, CLOSE, CONTROLS, OPEN, offlineSession, refusedOn, RESULTS, style
  * on a closed drawer's page, and nothing in them is held: no track, no blank.
  *
  * Checked in the offline file with the first example typed in, at 2540 x 1275 (the owner's window),
- * 2400 x 1300 and 2560 x 1440:
+ * 2540 x 1400, 2400 x 1300 and 2560 x 1440:
  * - the two halves side by side, "Your own figures" on the left, their tops level;
  * - each half the same height and width as in the one-column drawer at the same window width, so the
  *   measure is the same in either layout and cannot flip between them;
- * - the drawer wholly in the window, scrolled far down, with no scroll of its own;
+ * - the drawer wholly in the window, scrolled far down, with no scroll of its own; at 2540 x 1275
+ *   and 2400 x 1300, too short for the tallest drawer since the offset cushion's field, it moves with
+ *   the page instead (`wholeHeld`), its last field in reach;
  * - nothing held in the results, and (where the results are as wide as on a closed drawer's page,
  *   1,100 px, at 2540 and 2560) every block in the results at the same place as with the drawer closed;
  * - whether it is two columns is decided by the window alone (step 18c, the owner, 2026-11-26; step 14
@@ -27,7 +29,8 @@ import { boxOf, CLOSE, CONTROLS, OPEN, offlineSession, refusedOn, RESULTS, style
  *   switched it), the focus in the clear;
  * - Tab goes through all of "Your own figures" before "Assumptions";
  * - closing far down keeps the place (in two columns until it has slid out); opening far down leaves
- *   the page where it is, the drawer at the window's top;
+ *   the page where it is, the drawer at the window's top (moving with the page, the drawer is closed
+ *   from as far down as its "Close" is in view, and opening it moves the page to its top);
  * - the empty page is in two columns too; on paper the halves are one after the other;
  * - no style attribute, nothing refused, no request.
  */
@@ -75,10 +78,11 @@ const resultsLayout = (page: Page) =>
 			.map((el) => Math.round(el.getBoundingClientRect().top - top));
 	});
 
-for (const { width, height, sameResults } of [
-	{ width: 2540, height: 1275, sameResults: true },
-	{ width: 2400, height: 1300, sameResults: false },
-	{ width: 2560, height: 1440, sameResults: true }
+for (const { width, height, sameResults, held } of [
+	{ width: 2540, height: 1275, sameResults: true, held: false },
+	{ width: 2540, height: 1400, sameResults: true, held: true },
+	{ width: 2400, height: 1300, sameResults: false, held: false },
+	{ width: 2560, height: 1440, sameResults: true, held: true }
 ]) {
 	describe(`At ${width} x ${height}`, () => {
 		let context: BrowserContext;
@@ -124,7 +128,20 @@ for (const { width, height, sameResults } of [
 			await expect.poll(() => whole(page), { timeout: 10_000 }).toBe(true);
 		});
 
-		it('held whole: wholly in the window scrolled far down, sticky at its top, with no scroll of its own', async () => {
+		if (!held) it('a window too short for the tallest drawer: moves with the page, with no scroll of its own, its last field in reach', async () => {
+			expect(await frameHas(page, 'tt-whole-loose')).toBe(true);
+			const own = await page.locator(CONTROLS).evaluate((el) => ({ position: getComputedStyle(el).position, display: getComputedStyle(el).display, scrolls: el.scrollHeight > el.clientHeight + 1 }));
+			expect(own.position).not.toBe('sticky');
+			expect(own).toMatchObject({ display: 'grid', scrolls: false });
+			await page.locator('#tt-cushion-box').evaluate((el) => el.scrollIntoView({ block: 'end' }));
+			await frames(page);
+			const last = await boxOf(page, '#tt-cushion-box');
+			expect(last.top).toBeGreaterThanOrEqual(0);
+			expect(last.bottom).toBeLessThanOrEqual(height + 0.5);
+			await page.evaluate(() => window.scrollTo(0, 0));
+		});
+
+		if (held) it('held whole: wholly in the window scrolled far down, sticky at its top, with no scroll of its own', async () => {
 			for (const y of [3000, 6000]) {
 				await page.evaluate((y) => window.scrollTo(0, y), y);
 				await frames(page);
@@ -150,7 +167,8 @@ for (const { width, height, sameResults } of [
 
 		it('closing far down keeps the place, in two columns until it has slid out; opening far down leaves the page where it is', async () => {
 			const before = sameResults ? await resultsLayout(page) : [];
-			await page.evaluate(() => window.scrollTo(0, 3000));
+			// A drawer moving with the page has its "Close" in view only while the drawer is; 1,250 is past the chart.
+			await page.evaluate((y) => window.scrollTo(0, y), held ? 3000 : 1250);
 			await frames(page);
 			const anchor = await page.evaluate((results) => {
 				const el = [...document.querySelectorAll(`${results} :is(h2, h3, p, li)`)].find((el) => el.getBoundingClientRect().bottom > 1)!;
@@ -178,7 +196,7 @@ for (const { width, height, sameResults } of [
 			await settled(page);
 			await frames(page);
 			expect(await whole(page)).toBe(true);
-			expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
+			if (held) expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
 			expect((await boxOf(page, CONTROLS)).top).toBeCloseTo(0, 0);
 			expect(await page.evaluate(() => document.activeElement?.getAttribute('data-block'))).toBe('drawer-close');
 			await page.evaluate(() => window.scrollTo(0, 0));
@@ -187,9 +205,9 @@ for (const { width, height, sameResults } of [
 		it('by the window: 75rem (1,200 px) tall, two columns; 1 px less, step 12\'s one column with the result held; too narrow for 46rem of results, one column', async () => {
 			await page.setViewportSize({ width, height: 1200 });
 			await expect.poll(() => whole(page), { timeout: 10_000 }).toBe(true);
-			// At the edge the drawer is held, not moving with the page: it fits there.
-			expect(await frameHas(page, 'tt-whole-loose')).toBe(false);
-			expect(await page.locator(CONTROLS).evaluate((el) => getComputedStyle(el).position)).toBe('sticky');
+			// At the edge there is no room for the tallest drawer, so it moves with the page.
+			expect(await frameHas(page, 'tt-whole-loose')).toBe(true);
+			expect(await page.locator(CONTROLS).evaluate((el) => getComputedStyle(el).position)).not.toBe('sticky');
 			await page.setViewportSize({ width, height: 1199 });
 			await expect.poll(() => whole(page), { timeout: 10_000 }).toBe(false);
 			await expect.poll(() => frameHas(page, 'tt-hold-all'), { timeout: 10_000 }).toBe(true);

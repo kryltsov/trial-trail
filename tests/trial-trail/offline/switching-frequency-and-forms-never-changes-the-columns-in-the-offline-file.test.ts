@@ -22,8 +22,9 @@ import { COLUMN_CLASSES, frames, layoutChanges, layoutOf, typeSpareExample, watc
  *   salary form starts empty, so the results, and the held part with them, go until a salary is typed;
  * - after each switch the control that takes the focus has it, and is inside the window.
  *
- * Windows: 2540 x 1275 (the owner's), 2540 x 1211 (the owner's room under the site's header, in the
- * offline file, which has none: the one where step 18b switched) and 1920 x 1080 (one column).
+ * Windows: 2540 x 1400 (the whole drawer fits, held); 2540 x 1275 (the owner's), 2540 x 1211 (the owner's room under the site's header, in the
+ * offline file, which has none: the one where step 18b switched), in both of which the drawer, one field taller with the offset cushion, is
+ * in two columns that move with the page; and 1920 x 1080 (one column).
  */
 let session: OfflineSession;
 
@@ -54,8 +55,9 @@ const SWITCHES: { name: string; act: (page: Page) => Promise<void>; focus: strin
 ];
 
 for (const { width, height, layout } of [
-	{ width: 2540, height: 1275, layout: 'tt-whole' },
-	{ width: 2540, height: 1211, layout: 'tt-whole' },
+	{ width: 2540, height: 1400, layout: 'tt-whole' },
+	{ width: 2540, height: 1275, layout: 'tt-whole tt-whole-loose' },
+	{ width: 2540, height: 1211, layout: 'tt-whole tt-whole-loose' },
 	{ width: 1920, height: 1080, layout: null }
 ]) {
 	describe(`At ${width} x ${height}`, () => {

@@ -11,6 +11,9 @@ import { ran, screenSource, NOTHING_RUN, NO_ROOM_RUN } from '../lib/screen.js';
  * point B" the offset trail's orange; C the text colour), hidden from screen readers, and its text
  * draws its own mark without the dot: "Point A, August 2041, at 59 and 11 months: ...". Its words are
  * unchanged. A line about no point has no bullet and keeps its dots. Half a line between the lines.
+ * With a cushion, D's bullet is the cushion trail's colour, and the line on the month the cushion is full
+ * has the chart's diamond. The light orange is #d95926 since the shaded years were measured (it was
+ * #eb6834, 2.78:1 on them).
  * One component draws them under the calculator's chart, the four example charts and in the walk.
  */
 describe('The point lines are a list with dot bullets', () => {
@@ -20,14 +23,15 @@ describe('The point lines are a list with dot bullets', () => {
 
 	it('each line is an item; its bullet is hidden from screen readers', () => {
 		expect(flat).toContain('<ul class="tt-chart-words" data-block="chart-words" role="list">');
-		expect(flat).toContain('{@const bare = linePoint(line.id)} <li data-line={line.id} data-point={bare} ><span class="tt-point-bullet" aria-hidden="true">{bare ? POINT_DOT : \'\'}</span>');
+		expect(flat).toContain('{@const bare = linePoint(line.id)} <li data-line={line.id} data-point={bare} ><span class="tt-point-bullet" aria-hidden="true">{bare ? POINT_DOT : line.id === \'cushionFull\' ? CUSHION_DIAMOND : \'\'}</span>');
 		expect(flat).toContain('{#if parts}<HintLine {parts} {bare} />{:else}<PointWords text={line.text} {bare} />{/if}');
 		expect(source).not.toMatch(/<p\b/);
 	});
 
 	it("the bullet's colour is its point's, and the list sets its own style", () => {
 		expect(css.find((r) => r.selector === 'li[data-point=\'A\'] .tt-point-bullet')?.declarations).toBe('color: var(--tt-super, #2a78d6);');
-		expect(css.find((r) => r.selector === 'li[data-point=\'B\'] .tt-point-bullet')?.declarations).toBe('color: var(--tt-offset, #eb6834);');
+		expect(css.find((r) => r.selector === 'li[data-point=\'B\'] .tt-point-bullet')?.declarations).toBe('color: var(--tt-offset, #d95926);');
+		expect(css.find((r) => r.selector.replace(/\s+/g, ' ') === "li[data-point='D'] .tt-point-bullet, li[data-line='cushionFull'] .tt-point-bullet")?.declarations).toBe('color: var(--tt-cushion, #a23a78);');
 		expect(css.some((r) => r.selector.includes("data-point='C'"))).toBe(false);
 		expect(css.find((r) => r.selector === '.tt-chart-words')?.declarations).toContain('list-style: none;');
 	});
@@ -38,7 +42,7 @@ describe('The point lines are a list with dot bullets', () => {
 	});
 
 	it('which point each line is about', () => {
-		const by: Record<LineId, string | null> = { A: 'A', noA: null, B: 'B', bPaidOff: 'B', atB: 'B', C: 'C', nothing: null, noRoom: null };
+		const by: Record<LineId, string | null> = { A: 'A', noA: null, B: 'B', bPaidOff: 'B', atB: 'B', C: 'C', nothing: null, noRoom: null, cushionFull: null, D: 'D', noD: null, cushionNotFull: null, cushionFullAtB: null };
 		for (const [id, letter] of Object.entries(by)) expect(linePoint(id as LineId), id).toBe(letter);
 	});
 

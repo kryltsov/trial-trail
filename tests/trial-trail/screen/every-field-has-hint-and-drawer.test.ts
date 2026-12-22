@@ -16,19 +16,23 @@ import { stringsIn } from '../lib/screen.js';
  * Since step 4 of the simple version (the owner, 2026-11-19) the target age is gone and the last
  * assumption is the retirement age: optional, with no button, because left blank it is the law's
  * 67 (ASIC Instrument 2022/603, "assumed retirement age").
+ *
+ * With the third trail there is a second optional field, the offset cushion, the last of the visitor's
+ * own figures: left blank there is no third trail.
  */
 describe('Every field has a hint and a drawer', () => {
 	const facts = factsFrom();
 
-	it('there are eleven fields: six of the visitor\'s own, four assumptions and the optional retirement age', () => {
+	it('there are twelve fields: six of the visitor\'s own and the optional cushion, four assumptions and the optional retirement age', () => {
 		// Step 4: the target age and the super balance went (the owner, 2026-11-19 and 2026-11-21).
-		expect(FIELDS).toHaveLength(11);
-		expect(FIELDS.filter((field) => field.group === 'yours')).toHaveLength(6);
+		expect(FIELDS).toHaveLength(12);
+		expect(FIELDS.filter((field) => field.group === 'yours')).toHaveLength(7);
+		expect(FIELDS.filter((field) => field.group === 'yours' && !field.optional)).toHaveLength(6);
 		expect(FIELDS.filter((field) => field.group === 'assumption').map((field) => field.id)).toEqual(['loanRate', 'superReturn', 'wageGrowth', 'priceGrowth', 'retirementAge']);
-		expect(FIELDS.filter((field) => field.optional).map((field) => field.id)).toEqual(['retirementAge']);
+		expect(FIELDS.filter((field) => field.optional).map((field) => field.id)).toEqual(['cushion', 'retirementAge']);
 	});
 
-	it('the eleven are the engine\'s inputs: with all of them blank, the engine names each as missing but the optional one', () => {
+	it('the twelve are the engine\'s inputs: with all of them blank, the engine names each as missing but the two optional ones', () => {
 		const outcome = runChart({ today: { year: 2026, month: 10 } });
 		expect(outcome.ok).toBe(false);
 		if (outcome.ok) return;

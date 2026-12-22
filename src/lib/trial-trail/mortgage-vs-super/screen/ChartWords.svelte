@@ -16,10 +16,13 @@
 	// nothing followed, no room) has no bullet and keeps its dots; its text lines up with the others'.
 	// Half a line between the lines (0.75rem, was 0.5rem). The same under the calculator's chart, the
 	// four example charts and in the walk, and on paper.
+	//
+	// With a cushion: D's bullet is the cushion trail's colour, and the line on the month the cushion is
+	// full has the chart's diamond as its bullet.
 	import { linePoint, type DescribedLine, type LineId } from './description.js';
 	import { hintParts, type ChartLineHint } from './explainer.js';
 	import HintLine from './HintLine.svelte';
-	import { POINT_DOT } from './point.js';
+	import { CUSHION_DIAMOND, POINT_DOT } from './point.js';
 	import PointWords from './PointWords.svelte';
 
 	let { lines, only = null, hints = null }: { lines: DescribedLine[]; only?: LineId[] | null; hints?: ChartLineHint[] | null } = $props();
@@ -42,7 +45,7 @@
 		{@const parts = partsOf(line)}
 		{@const bare = linePoint(line.id)}
 		<li data-line={line.id} data-point={bare}
-			><span class="tt-point-bullet" aria-hidden="true">{bare ? POINT_DOT : ''}</span><span class="tt-line-text"
+			><span class="tt-point-bullet" aria-hidden="true">{bare ? POINT_DOT : line.id === 'cushionFull' ? CUSHION_DIAMOND : ''}</span><span class="tt-line-text"
 				>{#if parts}<HintLine {parts} {bare} />{:else}<PointWords text={line.text} {bare} />{/if}</span
 			></li
 		>
@@ -75,7 +78,11 @@
 		color: var(--tt-super, #2a78d6);
 	}
 	li[data-point='B'] .tt-point-bullet {
-		color: var(--tt-offset, #eb6834);
+		color: var(--tt-offset, #d95926);
+	}
+	li[data-point='D'] .tt-point-bullet,
+	li[data-line='cushionFull'] .tt-point-bullet {
+		color: var(--tt-cushion, #a23a78);
 	}
 	@media print {
 		li {

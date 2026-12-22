@@ -4,9 +4,10 @@ import { exampleCharts, exampleRuns } from '$lib/trial-trail/mortgage-vs-super/s
 import { walkHints } from '$lib/trial-trail/mortgage-vs-super/screen/explainer.js';
 import { FACTS } from '$lib/trial-trail/mortgage-vs-super/screen/facts.js';
 import { simpleReadoutAt } from '$lib/trial-trail/mortgage-vs-super/screen/chart-models.js';
-import { mark, point, points, POINT_DOT, spoken } from '$lib/trial-trail/mortgage-vs-super/screen/point.js';
+import { mark, point, points, POINT_DOT, spoken, type PointLetter } from '$lib/trial-trail/mortgage-vs-super/screen/point.js';
 import { TEXT } from '$lib/trial-trail/mortgage-vs-super/screen/text.js';
 import { theWorkedExample } from '$lib/trial-trail/mortgage-vs-super/screen/worked-example.js';
+import { exampleWith } from '../lib/cushion-screen.js';
 import { example, GOAL_RUN, NO_ROOM_RUN, NOTHING_RUN, OFFSET_FIRST_RUN, PAID_OFF_RUN, ran, stringsIn } from '../lib/screen.js';
 
 /**
@@ -17,11 +18,15 @@ import { example, GOAL_RUN, NO_ROOM_RUN, NOTHING_RUN, OFFSET_FIRST_RUN, PAID_OFF
  * line, the walk's titles, descriptions and hints, "How this calculator works" and the limitations
  * (and "How the sums are done", which names B and C too).
  *
- * The rule read over all of them: B and C never stand alone, every dot is "point ● X", "Point ● X"
+ * Since the third trail, point D too, in the lines of runs with a cushion.
+ *
+ * The rule read over all of them: B, C and D never stand alone, every dot is "point ● X", "Point ● X"
  * or "points ● X and ● Y", and A is never named alone (an "A" left is the article: "A person ...").
  */
 const DOT = POINT_DOT;
-const RUNS = [example(), GOAL_RUN, PAID_OFF_RUN, NOTHING_RUN, NO_ROOM_RUN, OFFSET_FIRST_RUN, example({ superReturn: -0.1, age: 50, loanBalance: 60_000, loanYearsLeft: 12, extraPerYear: 20_500 })];
+const RUNS = [example(), GOAL_RUN, PAID_OFF_RUN, NOTHING_RUN, NO_ROOM_RUN, OFFSET_FIRST_RUN, example({ superReturn: -0.1, age: 50, loanBalance: 60_000, loanYearsLeft: 12, extraPerYear: 20_500 }),
+	// With a cushion: D drawn, no D, never full, and full only in B's month.
+	example({ cushion: 50_000 }), exampleWith(3, { cushion: 20_000 }), exampleWith(4, { cushion: 100_000 }), example({ cushion: 150_000 })];
 
 const words = TEXT.charts.simple.describe;
 const walk = TEXT.walk;
@@ -33,7 +38,7 @@ const PLACES: Record<string, string[]> = {
 	'"What it shows"': words.shows(FACTS),
 	'the lines under the example charts': exampleCharts().flatMap((chart) => chart.description.lines.map((line) => line.text)),
 	'the lines under the results chart': RUNS.flatMap((inputs) => describeChart(ran(inputs).chart, inputs, 'own').lines.map((line) => line.text)),
-	'the hover line': ['A', 'B', 'C'].map((letter) => TEXT.charts.common.atMarker(letter as 'A' | 'B' | 'C')),
+	'the hover line': ['A', 'B', 'C', 'D'].map((letter) => TEXT.charts.common.atMarker(letter as PointLetter)),
 	"the walk's titles and descriptions": stringsIn(walk.steps),
 	// A hint's words: its term and its box. (Its `lines` are the ids of the lines it sits on, not words.)
 	"the walk's hints": [...stringsIn(walk.hints), ...hints.flatMap((hint) => [...hint.lines, hint.todaysDollars].flatMap((one) => [one.term, ...stringsIn(one.paragraphs)]))],
@@ -55,10 +60,10 @@ describe('Every mark in the words is "point ● A"', () => {
 	it.each(Object.entries(PLACES))('%s: no letter stands alone, and every dot is a point', (_place, sentences) => {
 		expect(sentences.length).toBeGreaterThan(0);
 		for (const text of sentences) {
-			expect(/(?<!● )\b[BC]\b/.exec(text)?.[0], text).toBeUndefined();
+			expect(/(?<!● )\b[BCD]\b/.exec(text)?.[0], text).toBeUndefined();
 			expect(/(?<!● )\bA\b(?=[,.:)]| and | is the| comes)/.exec(text)?.[0], text).toBeUndefined();
 			// Take out each written point: no dot is left.
-			const left = text.replace(/\b[Pp]oints ● [ABC] and ● [ABC]\b/g, '').replace(/\b[Pp]oint ● [ABC]\b/g, '');
+			const left = text.replace(/\b[Pp]oints ● [ABCD] and ● [ABCD]\b/g, '').replace(/\b[Pp]oint ● [ABCD]\b/g, '');
 			expect(left.includes(DOT), text).toBe(false);
 			// "Point" with a capital only at the start of a sentence.
 			for (const at of text.matchAll(/Points? ●/g)) expect(at.index === 0 || /[.:] $/.test(text.slice(0, at.index)), text).toBe(true);

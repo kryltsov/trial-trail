@@ -9,7 +9,8 @@ import { offlineSession, typeFirstExample, type OfflineSession } from '../lib/of
  * heights (step 12 of the simple version; the owner approved it in the plan, 2026-11-24, in place of
  * the throwaway option D's 760 and 600 px): all of it (the chart, its point lines and the
  * today's-dollars line) when it fits the window below the header; the chart alone when only that
- * fits; nothing when not even the chart fits (the drawer still moves with the page).
+ * fits, with three rows of its lines below it (they pass under it); nothing when not even that fits
+ * (the drawer still moves with the page).
  *
  * The heights are the page's own: the chart (with its margin) and its lines are measured first, and
  * the window is then set to the edge of each case, within 2 px. The offline file has no header.
@@ -79,10 +80,11 @@ for (const width of [1280, 1600]) {
 			await expect.poll(() => held(page), { timeout: 10_000 }).toBe('chart');
 		});
 
-		it('a window too short for the lines holds the chart, to where the chart just fits', async () => {
-			await page.setViewportSize({ width, height: Math.ceil(chart) });
+		it('a window too short for the lines holds the chart, to where it and three rows of them just fit', async () => {
+			const rows = 3 * (await page.locator('[data-column="results"] [data-hold-lines] li').first().evaluate((el) => parseFloat(getComputedStyle(el).lineHeight)));
+			await page.setViewportSize({ width, height: Math.ceil(chart + rows) });
 			await expect.poll(() => held(page), { timeout: 10_000 }).toBe('chart');
-			await page.setViewportSize({ width, height: Math.ceil(chart) - 2 });
+			await page.setViewportSize({ width, height: Math.ceil(chart + rows) - 2 });
 			await expect.poll(() => held(page), { timeout: 10_000 }).toBe('none');
 		});
 

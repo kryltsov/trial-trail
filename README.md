@@ -99,8 +99,8 @@ smallest working host.
 2. Vite with `@sveltejs/vite-plugin-svelte` (SvelteKit includes it). No Tailwind is needed.
 3. `today` as `{ year, month }`, from its own clock in `onMount`. The tool never reads the clock.
 4. CSS: `--background`, `--foreground`, `--muted`, `--muted-foreground`, `--border` (each has a
-   fallback). Optionally `--tt-super-colour` and `--tt-offset-colour` for dark mode, and the layout
-   values `--tt-header` (fixed header height), `--tt-sticky-top` and `--tt-gutter-right`.
+   fallback). Optionally `--tt-super-colour`, `--tt-offset-colour` and `--tt-cushion-colour` for dark mode, and
+   the layout values `--tt-header` (fixed header height), `--tt-sticky-top` and `--tt-gutter-right`.
 5. Optional props: `privacy` (the host's own line), `title`, `crumb` (a snippet).
 6. On paper, hiding its own header and footer.
 7. To show the release: `import pkg from 'trial-trail/package.json'` gives `version` and

@@ -4,16 +4,19 @@
  * in bold and "point" is not; the dot is hidden from screen readers, which hear "point A". The
  * letters drawn on the chart itself are not written this way: they are the chart's, not words.
  *
- * Every sentence that names A, B or C builds the name here, and every place that draws such a
+ * Every sentence that names A, B, C or D builds the name here, and every place that draws such a
  * sentence draws it through `PointWords.svelte`, which reads the marks back out with `pointPieces`.
  * The dot is used for nothing else on the page, so finding it finds a mark.
  */
 
-/** A mark on the chart. */
-export type PointLetter = 'A' | 'B' | 'C';
+/** A mark on the chart. D is the cushion trail's, drawn only with a cushion. */
+export type PointLetter = 'A' | 'B' | 'C' | 'D';
 
 /** The dot before a mark's letter: U+25CF, BLACK CIRCLE. */
 export const POINT_DOT = '●';
+
+/** The bullet of the line on the month the cushion is full: U+25C6, BLACK DIAMOND, as the chart marks it. */
+export const CUSHION_DIAMOND = '◆';
 
 /** A mark alone, "● A", for a second letter after "points": "points ● A and ● B". */
 export const mark = (letter: PointLetter): string => `${POINT_DOT} ${letter}`;
@@ -27,7 +30,7 @@ export const points = (first: PointLetter, second: PointLetter, start = false): 
 /** A piece of a sentence: plain words, or a mark, whose dot is drawn hidden from screen readers. */
 export type PointPiece = { text: string } | { dot: string; letter: PointLetter };
 
-const MARK = new RegExp(`${POINT_DOT} ([ABC])`, 'g');
+const MARK = new RegExp(`${POINT_DOT} ([ABCD])`, 'g');
 
 /** A sentence split at its marks, for drawing. The pieces put back together are the sentence. */
 export function pointPieces(text: string): PointPiece[] {

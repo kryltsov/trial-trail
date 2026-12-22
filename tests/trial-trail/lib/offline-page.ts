@@ -99,6 +99,9 @@ const FIRST_EXAMPLE = {
  */
 export async function openDrawer(page: Page): Promise<void> {
 	const button = page.locator(OPEN);
+	// On a busy computer the page may not have drawn yet: wait until either the button or the fields
+	// show, then press the button if it is the one that does.
+	await page.locator(`${OPEN}:visible, #tt-yours-heading:visible`).first().waitFor();
 	if (await button.isVisible()) await button.click();
 	await page.locator('#tt-yours-heading').waitFor();
 	await page.waitForFunction(() => (document.querySelector('[data-column="controls"]')?.getAnimations().length ?? 0) === 0);
@@ -107,8 +110,9 @@ export async function openDrawer(page: Page): Promise<void> {
 /**
  * Types the first example in, born October 1981, paid monthly, the extra amount as a year's figure, and waits for its chart. Opens the drawer first if it is closed.
  * `changes` (step 11) types other figures in place of some of the example's, as a visitor would.
+ * `cushion`, which the example leaves blank, is typed last.
  */
-export async function typeFirstExample(page: Page, toYear: string, changes: Partial<Record<keyof typeof FIRST_EXAMPLE, number>> = {}): Promise<void> {
+export async function typeFirstExample(page: Page, toYear: string, changes: Partial<Record<keyof typeof FIRST_EXAMPLE | 'cushion', number>> = {}): Promise<void> {
 	await openDrawer(page);
 	await page.locator('#tt-birthMonth-month').selectOption('10');
 	await page.locator('#tt-birthMonth-year').selectOption('1981');

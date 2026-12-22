@@ -25,14 +25,18 @@ export type HoldMode = 'all' | 'chart' | 'none';
  * What is held: the chart and all its lines (`all`) if they and the header fit the window; failing
  * that the chart alone (`chart`); failing that nothing (`none`). Every figure is in CSS pixels: the
  * window's height, the header's, the chart's (its key, drawing and readout, with its margin), and the
- * chart's with its lines and the today's-dollars line under it.
+ * chart's with its lines and the today's-dollars line under it. The lines pass under a chart held
+ * alone, so it is held only while the window leaves `reading` below it, room to read them in.
  */
-export function holdMode({ window, header, chart, all }: { window: number; header: number; chart: number; all: number }): HoldMode {
+export function holdMode({ window, header, chart, all, reading = 0 }: { window: number; header: number; chart: number; all: number; reading?: number }): HoldMode {
 	if (chart <= 0 || all <= 0) return 'none';
 	if (all + header <= window) return 'all';
-	if (chart + header <= window) return 'chart';
+	if (chart + header + reading <= window) return 'chart';
 	return 'none';
 }
+
+/** How many of the point lines' rows a chart held alone leaves in view below it, at the least. */
+export const READING_ROWS = 3;
 
 /**
  * The held part is pinned while its top is at the header's foot and the line above it (the scenario
@@ -77,6 +81,10 @@ export function resultsBeside({ frame, gap, drawer, gutter }: { frame: number; g
  * the site in any form and frequency (1,194 px, take-home pay and the spare form with $20,000 of
  * salary sacrifice), and just below the owner's 1,211 px (2540 x 1275, a 64 px header). In rem, so it
  * grows with a reader's larger text, as the drawer does.
+ *
+ * With the offset cushion's field the tallest is over this (1,357 px, as `WHOLE_HELD_ROOM_REM` says).
+ * The limit stays: in a window between the two the drawer keeps its two columns and moves with the
+ * page (`wholeHeld`), rather than fall to one.
  */
 export const TWO_COLUMN_ROOM_REM = 75;
 
@@ -96,12 +104,22 @@ export function twoColumns({ window, header, rem, results, text }: { window: num
 }
 
 /**
- * Whether a two-column drawer is held at the window's top (step 18b): while its taller half fits below
- * the header, its foot's padding being allowed to go under the window's edge. Taller than that (the
- * columns are decided by the window alone, `twoColumns`), it moves with the page instead, so its last
- * lines can be scrolled to. Nothing measured is held, as before.
+ * How much of the window below the header a two-column drawer needs to be held at the window's top:
+ * 85rem, 1,360 px at the browser's usual text size. Just above the tallest measured in any form and
+ * frequency (1,357 px, take-home pay and the spare form with $20,000 of salary sacrifice).
  */
-export function wholeHeld({ window, header, halves }: { window: number; header: number; halves: number[] }): boolean {
+export const WHOLE_HELD_ROOM_REM = 85;
+
+/**
+ * Whether a two-column drawer is held at the window's top (step 18b): by the window, as its columns are
+ * (`twoColumns`), so that switching a form or a frequency never changes whether it is held. In a
+ * shorter window it moves with the page instead, so its last lines can be scrolled to. A drawer grown
+ * taller than even that window (a half over the room below the header, its foot's padding being
+ * allowed to go under the window's edge) moves with the page too, for the same reason. Nothing
+ * measured goes by the window alone.
+ */
+export function wholeHeld({ window, header, rem, halves }: { window: number; header: number; rem: number; halves: number[] }): boolean {
+	if (!(window - header >= WHOLE_HELD_ROOM_REM * rem - 0.5)) return false;
 	if (halves.length !== 2 || halves.some((half) => !(half > 0))) return true;
 	return Math.max(...halves) + header <= window + 0.5;
 }

@@ -137,7 +137,7 @@ describe('On paper', () => {
 		const { items, both } = await linesOf(page);
 		expect(items.map(({ trail, lead, text }) => ({ trail, lead, text }))).toEqual(WANTED());
 		expect(both.text).toBe(TEXT.page.trailsBoth);
-		expect(items.map((item) => item.bulletColour)).toEqual(['rgb(42, 120, 214)', 'rgb(235, 104, 52)']);
+		expect(items.map((item) => item.bulletColour)).toEqual(['rgb(42, 120, 214)', 'rgb(217, 89, 38)']);
 		expect(await page.locator(LIST).isVisible()).toBe(true);
 		const text = await page.locator('.tt').innerText();
 		const at = (words: string) => text.indexOf(words);

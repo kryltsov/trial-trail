@@ -150,6 +150,8 @@ export function toEntered(entry: Entry): AsEntered<MortgageVsSuperInputs> {
 		// The spare form hands the engine the before-tax amount it stands for: the lowest that fits.
 		// Until that is known, or when nothing fits, the engine is handed nothing for it.
 		extraPerYear: inSpareForm(entry) ? spareFound(entry) : v.extraPerYear,
+		// Optional: blank, or $0, and the engine runs no third trail.
+		cushion: v.cushion,
 		loanRate: rate(v.loanRate),
 		superReturn: rate(v.superReturn),
 		wageGrowth: rate(v.wageGrowth),
@@ -163,7 +165,7 @@ export type Missing = FieldId | 'frequency';
 
 /**
  * What is still to set, in the order it sits on the page. How often pay arrives sits above the pay.
- * The retirement age is never in it: blank is 67.
+ * The offset cushion and the retirement age are never in it: both may stay blank.
  */
 export function stillToSet(entry: Entry): Missing[] {
 	const missing: Missing[] = [];
@@ -175,7 +177,7 @@ export function stillToSet(entry: Entry): Missing[] {
 }
 
 /**
- * How many of the figures the results wait for are set (all but the retirement age). The take-home
+ * How many of the figures the results wait for are set (all but the two that may stay blank). The take-home
  * field counts once the figure of the form it is in and how often pay arrives are both set.
  */
 export function figuresSet(entry: Entry): number {
@@ -531,7 +533,10 @@ export interface AssumptionRow {
 	kind: string;
 }
 
-/** The twelve figures with what the visitor has set, each with its kind, then what was measured. */
+/**
+ * The figures with what the visitor has set, each with its kind, then what was measured. The offset
+ * cushion has a row only when it is more than $0: with none there is no third trail to record.
+ */
 export function assumptionRows(entry: Entry): AssumptionRow[] {
 	const words = TEXT.statements.assumptions;
 	const kindOf = (spec: FieldSpec, value: number | null): string => {
@@ -540,7 +545,7 @@ export function assumptionRows(entry: Entry): AssumptionRow[] {
 		if (!button) return words.classes.input;
 		return spec.id === 'loanRate' || spec.id === 'superReturn' ? words.fromButton(button.name) : words.fromAsic;
 	};
-	const rows = FIELDS.map((field) => {
+	const rows = FIELDS.filter((field) => field.id !== 'cushion' || (entry.values.cushion ?? 0) !== 0).map((field) => {
 		const pay = field.id === 'takeHome';
 		const extra = field.id === 'extraPerYear';
 		const spec = pay && inSalaryForm(entry) ? SALARY_FIELD : extra ? extraSpec(entry) : field;

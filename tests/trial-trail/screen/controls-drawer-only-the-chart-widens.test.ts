@@ -32,7 +32,7 @@ describe('With the drawer closed, only the chart widens', () => {
 			// The side room of the text column (step 12), the chart's key and readout among its blocks.
 			".tt-results-col :global(.tt-results > :not([data-block='chart'])), .tt-results-col :global([data-block='chart'] > [data-line='scenario']), .tt-results-col :global([data-hold-lines]), .tt-results-col :global([data-chart-room] > .tt-simple > :not(.tt-measure))": ['margin-inline'],
 			'.tt-hold-all :global([data-held]), .tt-hold-chart :global([data-chart-room] > .tt-simple)': ['position', 'top', 'z-index', 'background'],
-			'.tt-hold-chart :global([data-chart-room] > .tt-simple)': ['margin-top', 'padding-top'],
+			'.tt-hold-chart :global([data-chart-room] > .tt-simple)': ['display', 'margin-top', 'padding-top'],
 			'.tt-hold-all :global([data-held])::after, .tt-hold-chart :global([data-chart-room] > .tt-simple)::after': ['content', 'display', 'height', 'margin-inline', 'margin-bottom', 'background', 'opacity', 'pointer-events'],
 			'.tt-is-held.tt-hold-all :global([data-held])::after, .tt-is-held.tt-hold-chart :global([data-chart-room] > .tt-simple)::after': ['opacity']
 		};

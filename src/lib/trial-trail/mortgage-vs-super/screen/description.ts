@@ -2,7 +2,7 @@ import { RULES_2026_27 } from '../../rules/2026-27.js';
 import type { Rules } from '../../rules/types.js';
 import { startAgeMonths } from '../index.js';
 import type { ChartMark, ChartRun, MortgageVsSuperInputs } from '../types.js';
-import { chartIndex, hasExtra } from './chart-models.js';
+import { chartIndex, cushionDrawn, dDrawn, hasExtra } from './chart-models.js';
 import { FACTS, type Facts } from './facts.js';
 import { withoutDot, type PointLetter } from './point.js';
 import { TEXT, type ScenarioWords } from './text.js';
@@ -22,6 +22,8 @@ import { ageAfter } from './view.js';
  *   owes something at B; else none (the loans are both paid off by B, and the C line says so).
  *   Then B, or "B paid off" when the offset trail's loan was paid off by its own repayments first;
  *   then "At B"; then C.
+ * - With a cushion entered, before "At B": the month it is full and D (or "No D", by A's rule), and the
+ *   third trail joins "At B"; or, when that trail is not drawn (`cushionDrawn`), one line that says why.
  *
  * An age is the age at the end of the mark's month, as the chart and its hover line give it
  * (`chartIndex`, `ageAfter`).
@@ -29,7 +31,7 @@ import { ageAfter } from './view.js';
 
 const words = TEXT.charts.simple.describe;
 
-export type LineId = 'A' | 'noA' | 'B' | 'bPaidOff' | 'atB' | 'C' | 'nothing' | 'noRoom';
+export type LineId = 'A' | 'noA' | 'B' | 'bPaidOff' | 'atB' | 'C' | 'nothing' | 'noRoom' | 'cushionFull' | 'D' | 'noD' | 'cushionNotFull' | 'cushionFullAtB';
 
 /**
  * The point a line under a chart is about, drawn as its bullet (step 13 of the simple version, the
@@ -40,6 +42,7 @@ export function linePoint(id: LineId): PointLetter | null {
 	if (id === 'A') return 'A';
 	if (id === 'B' || id === 'bPaidOff' || id === 'atB') return 'B';
 	if (id === 'C') return 'C';
+	if (id === 'D') return 'D';
 	return null;
 }
 
@@ -86,6 +89,7 @@ export function scenarioLine(inputs: MortgageVsSuperInputs): string {
 		superReturn: inputs.superReturn,
 		wageGrowth: inputs.wageGrowth,
 		existingSacrificePerYear: inputs.existingSacrificePerYear,
+		cushion: inputs.cushion ?? undefined,
 		retirementAge: inputs.retirementAge ?? null
 	});
 }
@@ -123,12 +127,57 @@ export function bLine(run: ChartRun, start: number): { id: 'B' | 'bPaidOff'; tex
 	return b.offsetCoversLoan ? { id: 'B', text: words.b(b.date, age, month.offsetTrail.offset.today, month.offsetTrail.loan.today) } : { id: 'bPaidOff', text: words.bPaidOff(b.date, age) };
 }
 
-/** At B: both trails side by side. */
+/** At B: the trails side by side, the third one too when it is drawn. */
 export function atBLine(run: ChartRun): string | null {
 	const b = run.goal;
 	if (!hasExtra(run) || b === null) return null;
 	const month = run.months[b.row];
-	return words.atB(month.offsetTrail.offset.today, month.offsetTrail.loan.today, month.superTrail.tested.today, month.superTrail.loan.today);
+	const third = cushionDrawn(run)?.months[b.row];
+	const two = words.atB(month.offsetTrail.offset.today, month.offsetTrail.loan.today, month.superTrail.tested.today, month.superTrail.loan.today);
+	return third ? two + words.atBCushion(third.offset.today, third.tested.today, third.loan.today) : two;
+}
+
+/**
+ * The month the cushion is full; or, when the third trail is not drawn, why: the cushion is not full by
+ * B, or is full only in B's own month. Null with no cushion, or nothing followed.
+ */
+export function cushionLine(run: ChartRun, start: number, entered: number): DescribedLine | null {
+	const trail = run.cushionTrail;
+	if (!trail || !hasExtra(run)) return null;
+	const drawn = cushionDrawn(run);
+	if (drawn !== null) {
+		const full = drawn.cushionFull;
+		return { id: 'cushionFull', text: words.cushionFull(full.date, ageOf(full, start), entered, drawn.months[full.row].offset.today) };
+	}
+	if (run.goal === null) return null;
+	if (trail.cushionFull !== null) return { id: 'cushionFullAtB', text: words.cushionFullAtB(trail.cushionFull.date) };
+	const atB = trail.months[run.goal.row].offset;
+	return { id: 'cushionNotFull', text: words.cushionNotFull(atB.ofTheDay, atB.today, entered) };
+}
+
+/**
+ * D: the offset and the super from the extra amount together reach what the cushion trail owes. When
+ * the offset would cover the loan alone it has the credit, whether or not the super would too: money
+ * in the offset can be used at any time. What paying the loan off would leave is worked out from
+ * the whole dollars the line shows, so a reader's own sum agrees with it.
+ */
+export function dLine(run: ChartRun, start: number, rules: Rules = RULES_2026_27, facts: Facts = FACTS): string | null {
+	const d = dDrawn(run);
+	if (d === null) return null;
+	const { offset, tested, loan } = run.cushionTrail!.months[d.row];
+	const age = ageOf(d, start);
+	const covers = offset.ofTheDay >= loan.ofTheDay ? 'offset' : tested.ofTheDay >= loan.ofTheDay ? 'super' : 'together';
+	const [inOffset, inSuper, owed] = [offset.today, tested.today, loan.today].map(Math.round);
+	const left = Math.max(0, inOffset + (covers === 'together' ? inSuper : 0) - owed);
+	return words.d(d.date, age, covers, inOffset, inSuper, owed, left, age.years < rules.preservationAge.value, facts);
+}
+
+/** No D: the third trail is drawn, D is not, and that trail still owes something at B. */
+export function noDLine(run: ChartRun): string | null {
+	const drawn = cushionDrawn(run);
+	if (drawn === null || dDrawn(run) !== null || run.goal === null) return null;
+	const { offset, tested, loan } = drawn.months[run.goal.row];
+	return loan.ofTheDay <= 0 ? null : words.noD(offset.today, tested.today, loan.today);
 }
 
 /** C: the loan paid off by its normal repayments alone. */
@@ -169,6 +218,10 @@ export function describeChart(run: ChartRun, inputs: MortgageVsSuperInputs, who:
 		add('noA', noALine(run));
 		const b = bLine(run, start);
 		if (b !== null) lines.push(b);
+		const cushion = cushionLine(run, start, inputs.cushion ?? 0);
+		if (cushion !== null) lines.push(cushion);
+		add('D', dLine(run, start, RULES_2026_27, facts));
+		add('noD', noDLine(run));
 		add('atB', atBLine(run));
 	}
 	add('C', cLine(run, start));

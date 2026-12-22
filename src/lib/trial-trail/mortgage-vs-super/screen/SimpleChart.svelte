@@ -16,6 +16,11 @@
 	// width while the browser prints. Since step 4 it has no table under it: the words under each
 	// chart (`description.ts`, drawn by its host) carry every marked figure.
 	//
+	// With a cushion that is full before B the third trail is drawn too: from a diamond where the
+	// cushion is full, what it has built solid and what it still owes in dash-dots, in its own colour,
+	// with its goal month as D. The key is then a row for each trail, and the hover line has room for
+	// four lines. With no third trail nothing here differs from before.
+	//
 	// Step 6 of the simple version: the hover line names a mark "This is point ● A." (`PointWords`);
 	// the spoken value is the same words with the dot taken out, "This is point A.", as an attribute
 	// can hide no part of itself.
@@ -52,7 +57,7 @@
 	const lines = $derived(
 		[...model.series]
 			.sort((a, b) => Number(a.pattern === 'solid') - Number(b.pattern === 'solid'))
-			.map((series) => ({ ...series, path: pathThrough(series.values.map((value, index) => [x(index), y(value)])) }))
+			.map((series) => ({ ...series, path: pathThrough(series.values.map((value, index) => [x(index + (series.from ?? 0)), y(value)])) }))
 	);
 	/** The month being read, kept inside the run when the run gets shorter. */
 	const at = $derived(read === null ? null : Math.min(read, model.months));
@@ -82,15 +87,29 @@
 	}
 </script>
 
-<figure class="tt-simple" data-chart="simple">
-	<ul class="tt-key">
-		{#each words.key as entry (entry.id)}
-			<li data-key={entry.id}>
-				<svg width="24" height="10" aria-hidden="true"><line class="tt-line" data-pattern={entry.pattern} data-trail={entry.trail} x1="2" x2="23" y1="5" y2="5" /></svg>
-				{entry.label}
-			</li>
-		{/each}
-	</ul>
+<figure class="tt-simple" class:tt-three={words.trails !== undefined} data-chart="simple">
+	{#if words.trails}
+		<ul class="tt-key">
+			{#each words.trails.rows as row (row.trail)}
+				<li data-key={row.trail}>
+					{#each row.patterns as pattern (pattern)}
+						<svg width="24" height="10" aria-hidden="true"><line class="tt-line" data-pattern={pattern} data-trail={row.trail} x1="2" x2="23" y1="5" y2="5" /></svg>
+					{/each}
+					<span>{row.label}</span>
+				</li>
+			{/each}
+		</ul>
+		<p class="tt-key-note">{words.trails.note}</p>
+	{:else}
+		<ul class="tt-key">
+			{#each words.key as entry (entry.id)}
+				<li data-key={entry.id}>
+					<svg width="24" height="10" aria-hidden="true"><line class="tt-line" data-pattern={entry.pattern} data-trail={entry.trail} x1="2" x2="23" y1="5" y2="5" /></svg>
+					{entry.label}
+				</li>
+			{/each}
+		</ul>
+	{/if}
 
 	<div class="tt-measure" bind:clientWidth={width}>
 		{#if drawn > 0}
@@ -134,8 +153,15 @@
 						<line class="tt-cross tt-screen" data-cross x1={x(at)} x2={x(at)} y1={plot.top} y2={plot.bottom} />
 					{/if}
 
+					{#if layout.cushion && words.trails}
+						{@const full = layout.cushion}
+						<g data-cushion-full>
+							<path class="tt-diamond" d="M{full.x},{full.y - 5}L{full.x + 5},{full.y}L{full.x},{full.y + 5}L{full.x - 5},{full.y}Z" />
+							<text class="tt-diamond-label" x={full.labelX} y={full.labelY} text-anchor={full.anchor}>{words.trails.full}</text>
+						</g>
+					{/if}
 					{#each layout.letters as mark (mark.letter)}
-						<g class="tt-mark" data-mark={mark.letter}>
+						<g class="tt-mark" class:tt-mark-beside={layout.cushion !== undefined} data-mark={mark.letter}>
 							<circle class={mark.ring === 0 ? 'tt-mark-dot' : 'tt-mark-ring'} cx={mark.dotX} cy={mark.dotY} r={mark.r} />
 							<text class="tt-letter" x={mark.x} y={mark.y} text-anchor="middle">{mark.letter}</text>
 						</g>
@@ -173,6 +199,14 @@
 		align-items: center;
 		gap: 0.4rem;
 	}
+	/* With three trails a row's label may wrap: its samples stay level with its first line. */
+	.tt-key li:has(svg + svg) {
+		align-items: flex-start;
+	}
+	.tt-key li:has(svg + svg) svg {
+		flex: none;
+		margin-top: 0.4rem;
+	}
 	.tt-measure {
 		/* The chart's height is held before its width is known, so the page does not jump. */
 		min-height: 15rem;
@@ -195,6 +229,10 @@
 		/* Room for three lines, so what is below does not move as a month is read. */
 		min-height: 4.5em;
 		font-variant-numeric: tabular-nums;
+	}
+	/* With three trails, room for four. */
+	.tt-three .tt-readout {
+		min-height: 6em;
 	}
 	.tt-band {
 		fill: var(--tt-line);
@@ -222,6 +260,9 @@
 	.tt-line[data-trail='offset'] {
 		stroke: var(--tt-offset);
 	}
+	.tt-line[data-trail='cushion'] {
+		stroke: var(--tt-cushion);
+	}
 	/* The super trail's loan: dashes 7 long with gaps of 4. */
 	.tt-line[data-pattern='dashes'] {
 		stroke-dasharray: 7 4;
@@ -233,6 +274,30 @@
 		stroke-width: 2.5;
 		stroke-dasharray: 0 5.5;
 		stroke-linecap: round;
+	}
+	/* The cushion trail's loan: a dash and a short dash in turn. */
+	.tt-line[data-pattern='dashdots'] {
+		stroke-dasharray: 8 3.5 2 3.5;
+		stroke-linecap: butt;
+	}
+	/* Where the cushion is full: a diamond in the trail's colour, its edge and its label's in the page's. */
+	.tt-diamond {
+		fill: var(--tt-cushion);
+		stroke: var(--tt-bg);
+		stroke-width: 5;
+		stroke-linejoin: round;
+		paint-order: stroke;
+	}
+	.tt-diamond-label {
+		fill: var(--tt-fg);
+		font-size: 11px;
+	}
+	.tt-diamond-label,
+	.tt-mark-beside .tt-letter {
+		stroke: var(--tt-bg);
+		stroke-width: 3;
+		stroke-linejoin: round;
+		paint-order: stroke;
 	}
 	/* The 2 pixel edge in the page's colour keeps each dot off the lines and the shaded years, so its
 	   colour always sits on the background. */
@@ -248,7 +313,8 @@
 		stroke: var(--tt-fg);
 		stroke-width: 1.75;
 	}
-	/* A in the super trail's colour, B in the offset trail's (step 11); C keeps the text colour. */
+	/* A in the super trail's colour, B in the offset trail's (step 11), D in the cushion trail's; C keeps
+	   the text colour. */
 	.tt-mark[data-mark='A'] .tt-mark-dot {
 		fill: var(--tt-super);
 	}
@@ -260,6 +326,12 @@
 	}
 	.tt-mark[data-mark='B'] .tt-mark-ring {
 		stroke: var(--tt-offset);
+	}
+	.tt-mark[data-mark='D'] .tt-mark-dot {
+		fill: var(--tt-cushion);
+	}
+	.tt-mark[data-mark='D'] .tt-mark-ring {
+		stroke: var(--tt-cushion);
 	}
 	.tt-letter {
 		fill: var(--tt-fg);
@@ -289,6 +361,10 @@
 		}
 		.tt-line[data-trail='super'] {
 			stroke-width: 2.5;
+		}
+		/* The third trail's, by a width of its own, from the labelled diamond on. */
+		.tt-line[data-trail='cushion'] {
+			stroke-width: 1.85;
 		}
 		.tt-line[data-pattern='dots'] {
 			stroke-width: 2.5;

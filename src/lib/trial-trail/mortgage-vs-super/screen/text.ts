@@ -47,7 +47,7 @@ const HISTORY = {
 	wageGrowth: '3.0%'
 };
 
-const TRAIL: Record<TrailName, string> = { super: 'Super trail', offset: 'Offset trail' };
+const TRAIL: Record<TrailName | 'cushion', string> = { super: 'Super trail', offset: 'Offset trail', cushion: 'Cushion trail' };
 const A_PAY: Record<PayFrequency, string> = { monthly: 'a month', fortnightly: 'a fortnight' };
 const EACH_PAY: Record<PayFrequency, string> = { monthly: 'monthly', fortnightly: 'fortnightly' };
 /** The four sentences on when super can be used (step 5u), typed once in `page-text.ts`. */
@@ -266,6 +266,28 @@ const FIELD_WORDS: Record<FieldId, FieldWords> = {
 			}
 		]
 	},
+	/**
+	 * The offset cushion, which adds the third trail. Optional, with no figure suggested. It counts new
+	 * money only, because the loan is entered less anything already in the offset; and it is the
+	 * balance in the account, where the chart is in today's dollars.
+	 */
+	cushion: {
+		label: 'Offset cushion (optional)',
+		short: 'the offset cushion',
+		hint: 'Adds a third trail: the extra amount goes into your offset until it holds this much, then into super. Count new money only, as the loan is already entered less anything in your offset.',
+		drawer: () => [
+			{
+				text: 'An amount you may want to hold in your offset. With a figure here, the chart shows a third trail, the cushion trail. The extra amount is taken as pay and put in the offset, as in the offset trail, until the new money there reaches this amount. From then on the extra amount is salary sacrificed into super, as in the super trail. The cushion stays in the offset and goes on cutting the interest charged.'
+			},
+			{
+				text: `It counts new money only. The loan is already entered less anything in your offset, so money already there is not part of it. With ${dollars(40_000)} there now, someone who wants ${dollars(100_000)} in the account enters ${dollars(100_000 - 40_000)}.`
+			},
+			{
+				text: "It is the balance in the account, in the dollars of the month it is reached. The chart is in today's dollars, so the point where the cushion is full usually sits lower on the chart than the amount you enter."
+			},
+			{ text: 'Left blank, or at $0, the chart shows the super trail and the offset trail only.' }
+		]
+	},
 	loanRate: {
 		label: 'Loan rate',
 		short: 'the loan rate',
@@ -413,6 +435,7 @@ const OUT_OF_RANGE: Record<string, (f: Facts) => string> = {
 	loanBalance: () => 'The amount still owing has to be more than $0.',
 	loanYearsLeft: (f) => `The years left on the loan have to be more than 0 and no more than ${f.longestLoanYears}.`,
 	extraPerYear: () => 'The extra amount cannot be less than $0. Together with any salary sacrifice already in place, it has to be less than your salary.',
+	cushion: () => 'The offset cushion cannot be less than $0.',
 	loanRate: (f) => `The loan rate has to be from 0% to ${f.highestRate}.`,
 	superReturn: (f) => `The super return has to be above a loss of ${f.lowestSuperReturn} and no more than ${f.highestRate}.`,
 	wageGrowth: (f) => `Wage growth has to be above a fall of ${f.lowestGrowth} and no more than ${f.highestRate}.`,
@@ -726,6 +749,8 @@ export interface ScenarioWords {
 	superReturn: number;
 	wageGrowth: number;
 	existingSacrificePerYear: number;
+	/** The offset cushion entered; left out when it is blank or $0. */
+	cushion?: number;
 	retirementAge: number | null;
 }
 
@@ -829,7 +854,9 @@ const DESCRIBE = {
 		const growth = w.superReturn < 0 ? `super losing ${percentTyped(-w.superReturn)} a year after fees and tax` : `a super return of ${percentTyped(w.superReturn)} a year after fees and tax`;
 		const wages = `wages growing ${percentTyped(w.wageGrowth)} a year`;
 		const assumed = w.retirementAge === null ? `${loan}, ${growth}, and ${wages}` : `${loan}, ${growth}, ${wages}, and a retirement age of ${w.retirementAge}`;
-		return `You are ${w.age} in ${monthYear(w.start)}, and ${pay}.${sacrifice} You owe ${dollars(w.loanBalance)} on your home loan, with ${yearsLeftWords(w.loanYearsLeft)} left. You look at putting an extra ${dollars(w.extraPerYear)} a year before tax toward owning your home, through one trail or the other. The figures assume ${assumed}.`;
+		// With a cushion the run follows three trails, and this line is the record of what was entered.
+		const through = !w.cushion ? 'through one trail or the other' : `through one of three trails, one of them with an offset cushion of ${dollars(w.cushion)}`;
+		return `You are ${w.age} in ${monthYear(w.start)}, and ${pay}.${sacrifice} You owe ${dollars(w.loanBalance)} on your home loan, with ${yearsLeftWords(w.loanYearsLeft)} left. You look at putting an extra ${dollars(w.extraPerYear)} a year before tax toward owning your home, ${through}. The figures assume ${assumed}.`;
 	},
 	/**
 	 * What each example shows, one sentence each, in the order of the examples (`examples.ts`).
@@ -853,6 +880,42 @@ const DESCRIBE = {
 		`${point('B', true)}, ${monthYear(date)}, at ${ageWords(age.years, age.months)}: the offset trail's loan is paid off by its normal repayments before the money in the offset reaches it.`,
 	atB: (offset: number, offsetOwes: number, built: number, superOwes: number) =>
 		`${AT_POINT_B}: the offset trail has ${dollars(offset)} in the offset and owes ${dollars(offsetOwes)}. The super trail has ${dollars(built)} in super from the extra amount and owes ${dollars(superOwes)}.`,
+	/** The third trail at B, beside the other two: a sentence after `atB`, when it is drawn. */
+	atBCushion: (offset: number, built: number, owes: number) =>
+		` The cushion trail has ${dollars(offset)} in the offset and ${dollars(built)} in super from the extra amount, and owes ${dollars(owes)}.`,
+	/**
+	 * The month the cushion is full: the balance in the account, and that balance in today's dollars, as
+	 * the chart draws it. It goes on to say the balance stays there, because its amount in today's
+	 * dollars, which the lines after this one give, keeps falling.
+	 */
+	cushionFull: (date: YearMonth, age: AgeAt, entered: number, today: number) =>
+		`Cushion full, ${monthYear(date)}, at ${ageWords(age.years, age.months)}: the new money in the offset reaches the ${dollars(entered)} you entered, ${dollars(today)} in today's dollars. From then on the extra amount goes into super, and the balance in the offset stays at ${dollars(entered)}. Until then the cushion trail is the same as the offset trail.`,
+	/**
+	 * D: the offset and the super together reach what the cushion trail owes. Reaching it does not pay the
+	 * loan off, so each form says what paying it off then would use. `covers` says which money
+	 * reaches it: with a small loan one of the two can alone, and the line then gives that one the
+	 * credit and still names the other. The access rule follows A's: a sentence before 60, none after.
+	 */
+	d: (date: YearMonth, age: AgeAt, covers: 'together' | 'offset' | 'super', offset: number, built: number, owed: number, left: number, before60: boolean, f: Facts) => {
+		const start = `${point('D', true)}, ${monthYear(date)}, at ${ageWords(age.years, age.months)}: `;
+		const locked = before60 ? ` ${access(f)[0]}` : '';
+		if (covers === 'offset') {
+			return `${start}the money in the offset, ${dollars(offset)}, reaches what the cushion trail still owes, ${dollars(owed)}, without the super from the extra amount, ${dollars(built)}. The loan is not paid off yet: paying it off then would use up all but ${dollars(left)} of the cushion. ${OFFSET_ANY_TIME}`;
+		}
+		if (covers === 'super') {
+			return `${start}the super from the extra amount, ${dollars(built)}, reaches what the cushion trail still owes, ${dollars(owed)}, without the money in the offset, ${dollars(offset)}. The loan is not paid off yet.${locked}`;
+		}
+		return `${start}the money in the offset, ${dollars(offset)}, and the super from the extra amount, ${dollars(built)}, together reach what the cushion trail still owes, ${dollars(owed)}. The loan is not paid off yet: paying it off then would use the cushion as well as the super, and leave ${dollars(left)}.${locked}`;
+	},
+	/** No D: by B the offset and the super together have not reached the cushion trail's loan. */
+	noD: (offset: number, built: number, owed: number) =>
+		`No ${point('D')}: by ${point('B')}, the money in the offset, ${dollars(offset)}, and the super from the extra amount, ${dollars(built)}, together have not reached what the cushion trail still owes, ${dollars(owed)}.`,
+	/** The cushion is not full by B: the third trail is the offset trail, and is not drawn. */
+	cushionNotFull: (atB: number, atBToday: number, entered: number) =>
+		`The cushion is not full by ${point('B')}: the new money in the offset is then ${dollars(atB)}, or ${dollars(atBToday)} in today's dollars, of the ${dollars(entered)} you entered. Up to ${point('B')} the cushion trail is the same as the offset trail, so it is not drawn.`,
+	/** The cushion fills in B's own month: the third trail has no length to draw. */
+	cushionFullAtB: (date: YearMonth) =>
+		`The cushion is full only in the month of ${point('B')}, ${monthYear(date)}. Until then the cushion trail is the same as the offset trail, so it is not drawn.`,
 	c: (date: YearMonth, age: AgeAt) => `${point('C', true)}, ${monthYear(date)}, at ${ageWords(age.years, age.months)}: the loan is paid off by its normal repayments alone.`,
 	nothing: (date: YearMonth, age: AgeAt) =>
 		`With no extra amount there is nothing to follow: the chart shows only the loan, paid off by its normal repayments alone in ${monthYear(date)}, at ${ageWords(age.years, age.months)}.`,
@@ -910,7 +973,7 @@ export const TEXT = {
 		yours: {
 			heading: 'Your own figures',
 			// NEW (step 4): six figures (the super balance went), 10 to set, the retirement age optional (was the break-even sentence).
-			intro: 'Six figures only you know. Each starts blank. Drag a slider, or type an exact figure in the box beside it. The results are worked out once all 10 figures on this page are set. The retirement age may be left blank.'
+			intro: 'Six figures only you know, and an offset cushion you may leave blank. Each starts blank. Drag a slider, or type an exact figure in the box beside it. The results are worked out once all 10 figures on this page are set. The retirement age may be left blank.'
 		},
 		assumptions: {
 			heading: 'Assumptions',
@@ -1186,6 +1249,25 @@ export const TEXT = {
 			/** "Age 59 and 11 months. Super from the extra amount $165,809. Super trail still owes $164,728." */
 			readout: (age: string, figures: { name: string; value: number }[]) => [`${age}.`, ...figures.map((figure) => `${figure.name} ${dollars(figure.value)}.`)].join(' '),
 			readName: 'Month read on the chart',
+			/**
+			 * With the third trail drawn: a key of one row for each trail, and a shorter hover line, the
+			 * same for all three, so it keeps to four lines on a phone.
+			 */
+			withCushion: {
+				key: {
+					super: `${TRAIL.super}: into super`,
+					offset: `${TRAIL.offset}: into the offset`,
+					cushion: `${TRAIL.cushion}: into the offset until the cushion is full, then into super`
+				},
+				keyNote: 'Solid: what the extra amount has built. Broken: what each trail still owes.',
+				/** The diamond's label on the chart. */
+				full: 'Cushion full',
+				/** Before the cushion is full the offset trail and the cushion trail are the same. */
+				names: { ...TRAIL, same: `${TRAIL.offset} and cushion trail` },
+				readout: (age: string, trails: { name: string; built: number; owed: number }[]) =>
+					[`${age}.`, ...trails.map((trail) => `${trail.name}: ${dollars(trail.built)} built, ${dollars(trail.owed)} owed.`)].join(' '),
+				atFull: 'The cushion is full.'
+			},
 			/** NEW (step 4): an example chart's slider name. */
 			exampleReadName: (n: number, of: number) => `Month read on the chart, example ${n} of ${of}`,
 			describe: DESCRIBE

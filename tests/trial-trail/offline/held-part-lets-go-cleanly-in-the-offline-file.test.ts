@@ -12,7 +12,7 @@ import { offlineSession, TEXT_WIDTH, typeFirstExample, type OfflineSession } fro
  *
  * Checked frame by frame, every 2 px of scroll from 40 px before the let-go to 40 px after it, in light
  * and dark, with all of the result held (1,600 x 900: "Two things" follows) and with the chart held
- * alone (1,280 x 600: the point lines follow): the window from the room's foot to the foot of the
+ * alone (1,280 x 600: the point lines, inside the same room, have passed under it by then): the window from the room's foot to the foot of the
  * block that follows looks exactly the same with the shadow hidden. While held, the shadow is shown,
  * 46rem wide, and the room cuts off whatever passes its foot. The offline file, the first example
  * typed in.
@@ -34,10 +34,10 @@ const reading = (page: Page) =>
 		const chartAlone = frame.contains('tt-hold-chart');
 		const column = '[data-column="results"]';
 		const heldElement = document.querySelector(chartAlone ? `${column} [data-chart-room] > .tt-simple` : `${column} [data-held]`)!;
-		const roomElement = document.querySelector(chartAlone ? `${column} [data-chart-room]` : `${column} [data-hold]`)!;
+		const roomElement = document.querySelector(`${column} [data-hold]`)!;
 		const held = heldElement.getBoundingClientRect();
 		const room = roomElement.getBoundingClientRect();
-		const next = document.querySelector(chartAlone ? `${column} [data-hold-lines]` : `${column} [data-line="two-things"]`)!.getBoundingClientRect();
+		const next = document.querySelector(`${column} [data-line="two-things"]`)!.getBoundingClientRect();
 		const shadow = getComputedStyle(heldElement, '::after');
 		return {
 			mode: frame.contains('tt-hold-all') ? 'all' : chartAlone ? 'chart' : 'none',
@@ -70,12 +70,12 @@ const hideShadow = (page: Page, hide: boolean) =>
 const frames = (page: Page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 
 for (const colorScheme of ['light', 'dark'] as const) {
-	for (const { width, height, mode, next } of [
-		{ width: 1600, height: 900, mode: 'all', next: '"Two things the figures do not show"' },
-		{ width: 1280, height: 600, mode: 'chart', next: 'the point lines' }
+	for (const { width, height, mode } of [
+		{ width: 1600, height: 900, mode: 'all' },
+		{ width: 1280, height: 600, mode: 'chart' }
 	]) {
 		describe(`In ${colorScheme}, at ${width} x ${height} (${mode === 'all' ? 'all of it held' : 'the chart held alone'})`, () => {
-			it(`no frame across the let-go shows the shadow over ${next}`, async () => {
+			it(`no frame across the let-go shows the shadow over "Two things the figures do not show"`, async () => {
 				const { context, page } = await session.open({ width, height, colorScheme });
 				await typeFirstExample(page, TEXT.extraForm.toYear.link);
 				await page.locator('[data-field="retirementAge"]').evaluate((el) => el.scrollIntoView({ block: 'end' }));
