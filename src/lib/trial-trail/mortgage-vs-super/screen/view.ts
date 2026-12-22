@@ -3,6 +3,7 @@ import type { Rule, Rules } from '../../rules/types.js';
 import { ageInMonths, firstYearRoom, payCost, sacrificeFromPay, salaryFromTakeHome } from '../index.js';
 import { paysInYear } from '../../tax/withholding.js';
 import type { AsEntered, ChartRun, Flag, FlagCode, MortgageVsSuperInputs, PayFrequency, Problem, YearMonth } from '../types.js';
+import { cushionDrawn } from './drawn.js';
 import { FACTS, type Facts, type SuperOffsetFacts } from './facts.js';
 import { FIELDS, NEEDED_FIELDS, SALARY_FIELD, SPARE_FIELD, asRate, show, type FieldId, type FieldSpec, type NumberFieldId } from './fields.js';
 import { dollars, financialYear, longDate, percentPlain } from './format.js';
@@ -441,17 +442,21 @@ export function headStartPerThousand(run: Pick<ChartRun, 'years'>): { financialY
 	};
 }
 
+/** With an offset cushion, one sentence more on the cushion trail, and the others count three trails. */
 export function payChange(run: ChartRun, inputs: MortgageVsSuperInputs): string[] {
 	const words = TEXT.results.pay;
 	const first = run.years[0];
 	const change = run.takeHomeChange;
-	const repayment = words.repayment(run.repayment);
+	const cushion = run.cushionTrail !== undefined;
+	const repayment = words.repayment(run.repayment, cushion);
 	const perThousand = headStartPerThousand(run);
 	if (perThousand === null) return [repayment];
+	const full = cushionDrawn(run)?.cushionFull;
 	return [
 		words.headStart(perThousand.intoSuper, perThousand.intoOffset),
+		...(cushion ? [full ? words.cushionDrawn(full.date) : words.cushionNotFull] : []),
 		words.payslip(first.extraUsed, change.perPay, inputs.pay.frequency, change.perYearByWithholding),
-		words.yearEnd(change.perYearAtYearEnd, change.perYearAtYearEnd / MONTHS_IN_YEAR, Math.abs(change.perYearByWithholding - change.perYearAtYearEnd)),
+		words.yearEnd(change.perYearAtYearEnd, change.perYearAtYearEnd / MONTHS_IN_YEAR, Math.abs(change.perYearByWithholding - change.perYearAtYearEnd), cushion),
 		repayment
 	];
 }
@@ -485,6 +490,7 @@ function superOffsetWords(flagYear: number, years: ChartRun['years'], facts: Fac
 /** One sentence for each flag, in the engine's order. */
 export function aboutThisRun(flags: Flag[], run: ChartRun, facts: Facts = FACTS): string[] {
 	const sentences: string[] = [];
+	const cushion = run.cushionTrail !== undefined;
 	const yearOf = (flag: Flag) => run.years.find((year) => year.financialYear === flag.financialYear) ?? run.years[0];
 
 	for (const flag of flags) {
@@ -494,7 +500,7 @@ export function aboutThisRun(flags: Flag[], run: ChartRun, facts: Facts = FACTS)
 				sentences.push(TEXT.flags.SALARY_BAND(run.salary.lowest ?? run.salary.used, run.salary.highest ?? run.salary.used));
 				break;
 			case 'CAP_REACHED':
-				sentences.push(TEXT.flags.CAP_REACHED(year.financialYear, year.extraUsed, year.extraAsked));
+				sentences.push(TEXT.flags.CAP_REACHED(year.financialYear, year.extraUsed, year.extraAsked, cushion));
 				break;
 			case 'NO_CAP_ROOM':
 				sentences.push(TEXT.flags.NO_CAP_ROOM(year.financialYear, year.cap));
@@ -506,15 +512,15 @@ export function aboutThisRun(flags: Flag[], run: ChartRun, facts: Facts = FACTS)
 				sentences.push(TEXT.flags.EMPLOYER_CEILING(year.financialYear, year.employerCeiling, facts));
 				break;
 			case 'DIVISION_293':
-				sentences.push(TEXT.flags.DIVISION_293(year.financialYear, facts));
+				sentences.push(TEXT.flags.DIVISION_293(year.financialYear, facts, cushion));
 				break;
 			case 'LOW_INCOME_SUPER_OFFSET_NOT_COUNTED': {
 				const offset = superOffsetWords(year.financialYear, run.years, facts);
-				if (offset && flag.amount !== undefined) sentences.push(TEXT.flags.LOW_INCOME_SUPER_OFFSET_NOT_COUNTED(year.financialYear, flag.amount, offset.now, offset.other));
+				if (offset && flag.amount !== undefined) sentences.push(TEXT.flags.LOW_INCOME_SUPER_OFFSET_NOT_COUNTED(year.financialYear, flag.amount, offset.now, offset.other, cushion));
 				break;
 			}
 			case 'LOW_INCOME_LEVY_NOT_MODELLED':
-				sentences.push(TEXT.flags.LOW_INCOME_LEVY_NOT_MODELLED(year.financialYear, facts));
+				sentences.push(TEXT.flags.LOW_INCOME_LEVY_NOT_MODELLED(year.financialYear, facts, cushion));
 				break;
 			case 'RULES_OUT_OF_DATE':
 				sentences.push(TEXT.flags.RULES_OUT_OF_DATE(facts));

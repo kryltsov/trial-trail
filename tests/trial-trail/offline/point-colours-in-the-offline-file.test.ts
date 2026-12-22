@@ -8,7 +8,8 @@ import { offlineSession, refusedOn, styledOn, typeFirstExample, type OfflineSess
  * The marks in the trails' colours (step 11 of the simple version, the owner, 2026-11-23), in the
  * offline file, light and dark:
  * - in the words, every "● A" has its dot in the super trail's colour and every "● B" in the offset
- *   trail's; "● C" and every letter keep the text colour;
+ *   trail's; "● D", which the fixed words name for every visitor, has the optional cushion trail's;
+ *   "● C" and every letter keep the text colour;
  * - on the charts, A's dot is the super trail's colour, B's the offset trail's, C's the text colour;
  *   the letters keep the text colour; and where two marks overlap, the earlier is a ring in its own
  *   colour (the loan ending before 60, at 390 wide: A's ring around B's dot, F94);
@@ -33,8 +34,8 @@ afterAll(async () => {
 
 type Rgb = [number, number, number];
 interface Seen {
-	/** The two trails' colours and the text colour, as the tool has them. */
-	tool: { super: Rgb; offset: Rgb; offsetOnNote: Rgb; fg: Rgb; bg: Rgb };
+	/** The three trails' colours and the text colour, as the tool has them. */
+	tool: { super: Rgb; offset: Rgb; cushion: Rgb; offsetOnNote: Rgb; fg: Rgb; bg: Rgb };
 	/** Each dot in the words (or a point line's bullet): its letter, its colour, the letter's colour, what is behind it, and whether it is in a walk box. */
 	words: { letter: string; dot: Rgb; text: Rgb; behind: Rgb; inNote: boolean; bullet: boolean }[];
 	/** Each mark on a chart: its letter, whether it is a ring, its colour and its edge's. */
@@ -68,6 +69,7 @@ const seen = (page: Page): Promise<Seen> =>
 			tool: {
 				super: rgb(tool.getPropertyValue('--tt-super')),
 				offset: rgb(tool.getPropertyValue('--tt-offset')),
+				cushion: rgb(tool.getPropertyValue('--tt-cushion')),
 				offsetOnNote: rgb(tool.getPropertyValue('--tt-offset-on-note')),
 				fg: rgb(tool.getPropertyValue('--tt-fg')),
 				bg: rgb(tool.getPropertyValue('--tt-bg'))
@@ -104,7 +106,7 @@ const contrast = (one: Rgb, other: Rgb) => ratio(luminance(one), luminance(other
 
 /** The checks every page below makes: colours by letter, and 3:1 against what is next to each. */
 function expectColoured({ tool, words, marks }: Seen, where: string) {
-	const want = (letter: string) => (letter === 'A' ? tool.super : letter === 'B' ? tool.offset : tool.fg);
+	const want = (letter: string) => (letter === 'A' ? tool.super : letter === 'B' ? tool.offset : letter === 'D' ? tool.cushion : tool.fg);
 	for (const word of words) {
 		const colour = word.inNote && word.letter === 'B' ? tool.offsetOnNote : want(word.letter);
 		expect(word.dot, `${where}: the ${word.bullet ? 'bullet' : 'dot'} of ● ${word.letter} in the words${word.inNote ? ', in a box' : ''}`).toEqual(colour);
@@ -145,6 +147,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
 			const marks = await seen(page);
 			const inWalk = marks.words.filter((word) => word.inNote);
 			expect(inWalk.some((word) => word.letter === 'B')).toBe(true);
+			expect(inWalk.some((word) => word.letter === 'D')).toBe(true);
+			expect(new Set([marks.tool.super, marks.tool.offset, marks.tool.cushion, marks.tool.fg].map(String)).size).toBe(4);
 			expect(marks.words.filter((word) => word.bullet).map((word) => word.letter)).toEqual(expect.arrayContaining(['A', 'B', 'C']));
 			// The trail's orange is the one the boxes use, light and dark.
 			expect(marks.tool.offsetOnNote).toEqual(marks.tool.offset);

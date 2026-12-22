@@ -48,6 +48,8 @@ const HISTORY = {
 };
 
 const TRAIL: Record<TrailName | 'cushion', string> = { super: 'Super trail', offset: 'Offset trail', cushion: 'Cushion trail' };
+/** The trails a run has, as a sentence counts them: three with a cushion, two with none. */
+const allTrails = (cushion: boolean): string => (cushion ? 'all three trails' : 'both trails');
 const A_PAY: Record<PayFrequency, string> = { monthly: 'a month', fortnightly: 'a fortnight' };
 const EACH_PAY: Record<PayFrequency, string> = { monthly: 'monthly', fortnightly: 'fortnightly' };
 /** The four sentences on when super can be used (step 5u), typed once in `page-text.ts`. */
@@ -65,6 +67,8 @@ function ageWords(years: number, months: number): string {
  * super from the extra amount reaches what the super trail still owes.
  */
 export type PayingOffFrom = 'sixty' | 'afterA' | 'afterUndrawnA';
+/** The same for the cushion trail, whose start follows its goal month, D, when that comes after 60. */
+export type CushionPayingOffFrom = 'sixty' | 'afterD' | 'afterUndrawnD';
 
 /**
  * "From 65, super can be taken in any amount, whether you work or not" without its full stop, so a
@@ -78,6 +82,25 @@ function startWords(from: PayingOffFrom, f: Facts): string {
 	if (from === 'afterA') return `the month after ${point('A')}`;
 	return 'the month after the super from the extra amount reaches what the super trail still owes';
 }
+
+function cushionStartWords(from: CushionPayingOffFrom, f: Facts): string {
+	if (from === 'sixty') return startWords('sixty', f);
+	if (from === 'afterD') return `the month after ${point('D')}`;
+	return 'the month after the two together reach what the cushion trail still owes';
+}
+
+/** An amount above nil, to the dollar: one that rounds to $0 reads "less than $1", so no payment reads as $0. */
+const paidAmount = (amount: number): string => (Math.round(amount) === 0 ? 'less than $1' : dollars(amount));
+
+/**
+ * How the normal repayments end the cushion trail's loan: at what the offset holds, with the cushion for
+ * the rest, or, when the last one leaves nothing for the cushion to pay (`null`), at nil.
+ */
+const repaymentsEnd = (date: YearMonth, age: AgeAt, fromCushion: number | null): string =>
+	fromCushion === null
+		? `pay off the rest in ${monthYear(date)}, at ${ageWords(age.years, age.months)}.`
+		: `bring what is owed down to what the offset holds in ${monthYear(date)}, at ${ageWords(age.years, age.months)}. ${cushionPays(fromCushion)}`;
+const cushionPays = (amount: number): string => `The loan could then be paid off with ${paidAmount(amount)} from the cushion.`;
 
 /**
  * The visitor's super return inside a sentence, as they typed it: 5.25%, and under zero "a loss of
@@ -132,7 +155,7 @@ function intoEachTrail(f: Facts, x: WorkedFigures): string {
  * 2026-11-02; its last two sentences as the owner approved them on 2026-11-04, F62 item 2).
  */
 function capParagraph(f: Facts): string {
-	return `There is a yearly cap on before-tax contributions to super: ${f.cap} in ${f.rulesYear}. Your employer's ${f.superGuarantee} and any salary sacrifice already in place count toward it. So do contributions from another employer, and personal contributions you claim as a tax deduction. The calculator does not know of those: if you have any, the room is smaller than it shows. To see what has gone in so far this year, look at your super fund's app, website or statement, or at the ATO's online services in myGov (select Super, Information, then Concessional contributions). The ATO's figures come from what your funds report, so they may not be up to date. The extra amount cannot be more than the room left. Where it is, the calculator uses the room, in both trails, so the two stay comparable.`;
+	return `There is a yearly cap on before-tax contributions to super: ${f.cap} in ${f.rulesYear}. Your employer's ${f.superGuarantee} and any salary sacrifice already in place count toward it. So do contributions from another employer, and personal contributions you claim as a tax deduction. The calculator does not know of those: if you have any, the room is smaller than it shows. To see what has gone in so far this year, look at your super fund's app, website or statement, or at the ATO's online services in myGov (select Super, Information, then Concessional contributions). The ATO's figures come from what your funds report, so they may not be up to date. The extra amount cannot be more than the room left. Where it is, the calculator uses the room, in every trail, so they stay comparable.`;
 }
 
 /**
@@ -152,11 +175,11 @@ const SPARE_WORDS: FieldWords = {
 				text: `This is the money the calculator follows: the part of each pay you could do without. Say you could spare ${dollarsAndCents(x.spare.perPay)} from each ${each} pay, on a salary of ${dollars(x.salary.used)}.`
 			},
 			{
-				text: `Salary sacrificed into super, ${dollars(x.inputs.extraPerYear)} a year before tax takes ${dollarsAndCents(x.spare.perPay)} out of each ${each} pay, because less tax is withheld from what is left. So ${dollarsAndCents(x.spare.perPay)} ${A_PAY[x.spare.frequency]} stands for ${dollars(x.inputs.extraPerYear)} a year before tax, and the calculator follows that amount down both trails.`
+				text: `Salary sacrificed into super, ${dollars(x.inputs.extraPerYear)} a year before tax takes ${dollarsAndCents(x.spare.perPay)} out of each ${each} pay, because less tax is withheld from what is left. So ${dollarsAndCents(x.spare.perPay)} ${A_PAY[x.spare.frequency]} stands for ${dollars(x.inputs.extraPerYear)} a year before tax, and the calculator follows that amount down each trail.`
 			},
 			{ text: intoEachTrail(f, x) },
 			{
-				text: `Over a year both trails take the same amount out of your pay. Tax withheld from each pay is not quite the tax worked out at year end. Here the super trail takes ${dollars(x.spare.byWithholding)} a year out of pay and the offset trail puts ${dollars(x.spare.atYearEnd)} into the offset, ${dollarsAndCents(x.spare.atYearEnd / 12)} a month. The ${dollars(between)} between them is settled in the tax return.`
+				text: `Over a year every trail takes the same amount out of your pay. Tax withheld from each pay is not quite the tax worked out at year end. Here the super trail takes ${dollars(x.spare.byWithholding)} a year out of pay and the offset trail puts ${dollars(x.spare.atYearEnd)} into the offset, ${dollarsAndCents(x.spare.atYearEnd / 12)} a month. The ${dollars(between)} between them is settled in the tax return.`
 			},
 			{
 				text: 'Because tax is withheld in whole dollars, more than one before-tax amount can take the same amount out of each pay. The calculator then uses the lowest, and the line under this field says so.'
@@ -208,7 +231,7 @@ const FIELD_WORDS: Record<FieldId, FieldWords> = {
 				text: 'What you already put into super from your pay before tax, a year, on top of what your employer has to pay. If you have none, set $0: the calculator will not assume it for you.'
 			},
 			{
-				text: `It counts toward the yearly cap on these contributions, together with your employer's ${f.superGuarantee}, so it sets how much room is left for the extra amount. It is in both trails and grows with your salary.`
+				text: `It counts toward the yearly cap on these contributions, together with your employer's ${f.superGuarantee}, so it sets how much room is left for the extra amount. It is in every trail and grows with your salary.`
 			},
 			{
 				text: `Your payslip, or your employer's payroll or HR portal, shows it as salary sacrifice or as a before-tax super contribution. Multiply a monthly amount by ${f.paysMonthly}, or a fortnightly amount by ${f.paysFortnightly}.`
@@ -236,7 +259,7 @@ const FIELD_WORDS: Record<FieldId, FieldWords> = {
 		drawer: () => [
 			{ text: 'The years left until the loan is due to be paid off on its current schedule. A 30-year loan taken out 5 years ago has 25 years left.' },
 			{
-				text: 'With the amount owing and the loan rate, it sets the minimum monthly repayment. The repayment is the same in both trails and stays the same for the whole run. If you pay more than the minimum now, the calculator does not know: it uses the minimum.'
+				text: 'With the amount owing and the loan rate, it sets the minimum monthly repayment. The repayment is the same in every trail and stays the same for the whole run. If you pay more than the minimum now, the calculator does not know: it uses the minimum.'
 			},
 			{ text: "Your loan statement or lender's app shows the remaining term." }
 		]
@@ -257,7 +280,7 @@ const FIELD_WORDS: Record<FieldId, FieldWords> = {
 			},
 			{ text: intoEachTrail(f, x) },
 			{
-				text: `Salary sacrificed, ${dollars(x.inputs.extraPerYear)} a year takes ${dollarsAndCents(x.spare.perPay)} out of each ${EACH_PAY[x.spare.frequency]} pay, because less tax is withheld from what is left. Over a year both trails take the same amount out of your pay.`
+				text: `Salary sacrificed, ${dollars(x.inputs.extraPerYear)} a year takes ${dollarsAndCents(x.spare.perPay)} out of each ${EACH_PAY[x.spare.frequency]} pay, because less tax is withheld from what is left. Over a year every trail takes the same amount out of your pay.`
 			},
 			{ text: capParagraph(f) },
 			{ text: 'The amount grows each year with your salary, so it stays the same share of your pay.' },
@@ -277,7 +300,7 @@ const FIELD_WORDS: Record<FieldId, FieldWords> = {
 		hint: 'Adds a third trail: the extra amount goes into your offset until it holds this much, then into super. Count new money only, as the loan is already entered less anything in your offset.',
 		drawer: () => [
 			{
-				text: 'An amount you may want to hold in your offset. With a figure here, the chart shows a third trail, the cushion trail. The extra amount is taken as pay and put in the offset, as in the offset trail, until the new money there reaches this amount. From then on the extra amount is salary sacrificed into super, as in the super trail. The cushion stays in the offset and goes on cutting the interest charged.'
+				text: 'An amount you may want to hold in your offset. With a figure here, the calculator follows a third trail, the cushion trail, and the chart shows it from the month the cushion is full. If the offset could pay off the loan before then, a line under the chart says so. The extra amount is taken as pay and put in the offset, as in the offset trail, until the new money there reaches this amount. From then on the extra amount is salary sacrificed into super, as in the super trail. The cushion stays in the offset and goes on cutting the interest charged.'
 			},
 			{
 				text: `It counts new money only. The loan is already entered less anything in your offset, so money already there is not part of it. With ${dollars(40_000)} there now, someone who wants ${dollars(100_000)} in the account enters ${dollars(100_000 - 40_000)}.`
@@ -380,7 +403,7 @@ const FIELD_WORDS: Record<FieldId, FieldWords> = {
 				// Step 21 (NEW, approved by the owner 2026-11-28): "not this calculator's estimate", was "not YEETF's estimate".
 				text: `The baseline, ${f.wage} a year, is not this calculator's estimate. It is the rate ASIC sets for calculators like this one, and it reflects the long-term forecast of wage growth in the Australian Government's 2023 Intergenerational Report. Over the 20 years to 2026 wages grew about ${HISTORY.wageGrowth} a year.`
 			},
-			{ text: "A higher figure makes every future dollar smaller in today's dollars, in both trails." }
+			{ text: "A higher figure makes every future dollar smaller in today's dollars, in every trail." }
 		],
 		buttons: {
 			baseline: () =>
@@ -457,28 +480,35 @@ const PROBLEMS = {
 const FLAGS = {
 	SALARY_BAND: (lowest: number, highest: number) =>
 		`More than one salary gives this take-home pay, from ${dollars(lowest)} to ${dollars(highest)} a year, because tax is withheld in whole dollars. The calculator used the lowest. If you know your salary, enter it.`,
-	CAP_REACHED: (year: number, tested: number, asked: number) =>
-		`From ${financialYear(year)}, the extra amount is more than the room left under the cap on before-tax super contributions. In those years the calculator uses the room, in both trails. In ${financialYear(year)} that is ${dollars(tested)} of the ${dollars(asked)} asked for.`,
+	CAP_REACHED: (year: number, tested: number, asked: number, cushion: boolean) =>
+		`From ${financialYear(year)}, the extra amount is more than the room left under the cap on before-tax super contributions. In those years the calculator uses the room, in ${allTrails(cushion)}. In ${financialYear(year)} that is ${dollars(tested)} of the ${dollars(asked)} asked for.`,
 	NO_CAP_ROOM: (year: number, cap: number) =>
 		`There is no room under the cap in ${financialYear(year)}: your employer's contributions and the salary sacrifice already in place use all ${dollars(cap)} of it. No extra amount goes in, in a year with no room.`,
 	EXISTING_OVER_CAP: (year: number, cap: number) =>
 		`From ${financialYear(year)}, your employer's contributions and the salary sacrifice already in place come to more than the cap of ${dollars(cap)}. The calculator does not work out the extra tax on contributions over the cap.`,
 	EMPLOYER_CEILING: (year: number, ceiling: number, f: Facts) =>
 		`From ${financialYear(year)}, your salary is above ${dollars(ceiling)}, the pay above which an employer does not have to pay the ${f.superGuarantee}. The calculator counts employer contributions on pay up to that figure only. Some employers pay on the whole salary.`,
-	DIVISION_293: (year: number, f: Facts) =>
-		`From ${financialYear(year)}, your income plus your before-tax super contributions pass ${f.division293}. Above that a further ${f.contributionsTax} tax applies to some or all of those contributions (Division 293). The calculator does not work it out, so from that year the super trail's figure is higher than it would be after that tax.`,
+	DIVISION_293: (year: number, f: Facts, cushion: boolean) =>
+		`From ${financialYear(year)}, your income plus your before-tax super contributions pass ${f.division293}. Above that a further ${f.contributionsTax} tax applies to some or all of those contributions (Division 293). The calculator does not work it out, so from that year the super trail's figure is higher than it would be after that tax${cushion ? ", and so is the cushion trail's once its extra amount goes into super" : ''}.`,
 	/**
 	 * Approved by the owner in step 2c's plan (2026-10-13). `now` is the offset's figures for the
 	 * flag's year. `other` is the run's other figures, when the run crosses a change in them: from a
 	 * later year, or before the flag's figures started.
 	 */
-	LOW_INCOME_SUPER_OFFSET_NOT_COUNTED: (year: number, notCounted: number, now: SuperOffsetFacts, other: { when: 'from' | 'before'; year: number; figures: SuperOffsetFacts } | null) => {
-		const base = `From ${financialYear(year)}, the low income super tax offset is not counted. After a year ends, the government pays into super ${now.rate} of that year's before-tax contributions, up to ${now.maximum}, for a person whose income is ${now.incomeLimit} or less. The contributions that are in both trails already bring in part of it. The extra amount would bring in more, in the super trail only: ${dollarsExact(notCounted)} for ${financialYear(year)}. The calculator leaves that payment out, so from that year the super trail's figure is lower than it would be with it. The calculator goes by your salary alone: other income, deductions and the offset's other conditions are not checked.`;
+	LOW_INCOME_SUPER_OFFSET_NOT_COUNTED: (year: number, notCounted: number, now: SuperOffsetFacts, other: { when: 'from' | 'before'; year: number; figures: SuperOffsetFacts } | null, cushion: boolean) => {
+		// With a cushion: whose the amount is, and that the cushion trail, which puts less into super, can have another.
+		const [adds, lower] = cushion
+			? [
+					` in a trail that puts it into super: ${dollarsExact(notCounted)} for ${financialYear(year)} in the super trail. The cushion trail puts the extra amount into super only once its cushion is full, so its amount for a year can be the same, smaller or nothing`,
+					"the super trail's figure is lower than it would be with it, and so is the cushion trail's from the first year it would have had an amount"
+				]
+			: [`, in the super trail only: ${dollarsExact(notCounted)} for ${financialYear(year)}`, "the super trail's figure is lower than it would be with it"];
+		const base = `From ${financialYear(year)}, the low income super tax offset is not counted. After a year ends, the government pays into super ${now.rate} of that year's before-tax contributions, up to ${now.maximum}, for a person whose income is ${now.incomeLimit} or less. The contributions that are in ${allTrails(cushion)} already bring in part of it. The extra amount would bring in more${adds}. The calculator leaves that payment out, so from that year ${lower}. The calculator goes by your salary alone: other income, deductions and the offset's other conditions are not checked.`;
 		if (other === null) return base;
 		return `${base} ${other.when === 'from' ? 'From' : 'Before'} ${financialYear(other.year)} the limits are ${other.figures.incomeLimit} and ${other.figures.maximum}.`;
 	},
-	LOW_INCOME_LEVY_NOT_MODELLED: (year: number, f: Facts) =>
-		`In ${financialYear(year)} your pay after salary sacrifice is under ${f.levyFullFrom}, where the Medicare levy is reduced for low incomes. The calculator charges the full ${f.levy} on every income, so the offset trail's deposit and the change in pay can be out by a small amount, in either direction.`,
+	LOW_INCOME_LEVY_NOT_MODELLED: (year: number, f: Facts, cushion: boolean) =>
+		`In ${financialYear(year)} your pay after salary sacrifice is under ${f.levyFullFrom}, where the Medicare levy is reduced for low incomes. The calculator charges the full ${f.levy} on every income, so ${cushion ? 'what the offset trail and the cushion trail put in the offset, and the change in pay,' : "the offset trail's deposit and the change in pay"} can be out by a small amount, in either direction.`,
 	RULES_OUT_OF_DATE: (f: Facts) =>
 		`This run starts after ${f.rulesEnd}. The tax rates, the cap and the other rules used are those for ${f.rulesYear}, last checked on ${f.rulesChecked}. They may have changed.`
 } satisfies Record<FlagCode, unknown>;
@@ -499,29 +529,29 @@ function limitations(f: Facts): { heading: string; items: Limitation[] }[] {
 					id: 'noMarketFall',
 					title: 'No market fall is shown.',
 					// NEW (step 4): "in the years before super is used on the loan", was "shortly before your target age".
-					text: 'The super return is the same every year. Real returns rise and fall, and a fall in the years before super is used on the loan would leave the super trail lower than shown. The button figures are averages over ten and twenty years, and none of them shows a poor decade.'
+					text: 'The super return is the same every year. Real returns rise and fall, and a fall in the years before super is used on the loan would leave a trail with money in super lower than shown. The button figures are averages over ten and twenty years, and none of them shows a poor decade.'
 				},
 				{
 					// Step 17 (F97 item 3, NEW, approved by the owner 2026-11-26): the effect of the TTR payments
 					// being worked on the super from the extra amount alone (7(1)(f)(ii)).
 					id: 'pensionPart',
-					title: 'Only the super from the extra amount pays the loan.',
+					title: 'Only the super from the extra amount is counted.',
 					text: `The TTR payments are worked out on the super the extra amount built, because the calculator does not ask for the rest of your super. A real TTR pension can hold all of it, so each ${f.ttrMaximum} would be larger, and fewer payments could pay off the loan.`
 				},
 				{
 					id: 'fees',
 					title: 'Fees outside the return.',
-					text: "Only what is inside your super return figure is counted. A fund's administration fee is not taken off unless you lowered the return to allow for it. The super trail is then higher than it would be after that fee."
+					text: "Only what is inside your super return figure is counted. A fund's administration fee is not taken off unless you lowered the return to allow for it. A trail with money in super is then higher than it would be after that fee."
 				},
 				{
 					id: 'division293',
 					title: 'Division 293.',
-					text: `Where income plus before-tax contributions pass ${f.division293}, a further ${f.contributionsTax} tax applies to those contributions. It is flagged and not worked out, so above that level the super trail is shown higher than it would be.`
+					text: `Where income plus before-tax contributions pass ${f.division293}, a further ${f.contributionsTax} tax applies to those contributions. It is flagged and not worked out, so above that level a trail that puts the extra amount into super is shown higher than it would be.`
 				},
 				{
 					id: 'lowIncomeSuperOffset',
 					title: 'The low income super tax offset',
-					text: `is not counted. On a low income the government pays back some or all of the ${f.contributionsTax} contributions tax, so at those incomes the super trail can be shown lower than it would be. It is flagged from the first year the extra amount would have added to it.`
+					text: `is not counted. On a low income the government pays back some or all of the ${f.contributionsTax} contributions tax, so at those incomes a trail that puts the extra amount into super can be shown lower than it would be. It is flagged from the first year the extra amount would have added to it in the super trail.`
 				},
 				{
 					id: 'carryForward',
@@ -552,7 +582,7 @@ function limitations(f: Facts): { heading: string; items: Limitation[] }[] {
 				{
 					id: 'thresholds',
 					title: 'Tax thresholds do not rise.',
-					text: `The law has no rule for indexing them, so they stay at today's dollar amounts while your salary grows. Over a long run a growing salary crosses into a higher rate, and from then on the offset trail's dollar bears more tax. A salary of ${f.thresholdSalary} growing ${f.wage} a year passes ${f.thirdThreshold} after about ${f.thresholdYears} years.`
+					text: `The law has no rule for indexing them, so they stay at today's dollar amounts while your salary grows. Over a long run a growing salary crosses into a higher rate, and from then on a dollar put in the offset bears more tax. A salary of ${f.thresholdSalary} growing ${f.wage} a year passes ${f.thirdThreshold} after about ${f.thresholdYears} years.`
 				},
 				{
 					id: 'levy',
@@ -572,7 +602,7 @@ function limitations(f: Facts): { heading: string; items: Limitation[] }[] {
 				{
 					id: 'oneRate',
 					title: 'One rate for the whole run.',
-					text: "A real variable rate moves. A higher rate later lifts the offset trail's figure, and a lower one cuts it."
+					text: "A real variable rate moves. A higher rate later lifts the figure of a trail with money in the offset, and a lower one cuts it."
 				},
 				{
 					id: 'redraw',
@@ -589,7 +619,7 @@ function limitations(f: Facts): { heading: string; items: Limitation[] }[] {
 					title: 'After the extra amount stops.',
 					// NEW (step 4, a draft for the owner): B and C in place of the comparison and the target age.
 					// Step 6 of the simple version: each mark named "point ● B" (`point.ts`).
-					text: `From the month after ${point('B')}, when the money in the offset reaches what the offset trail still owes or that trail's loan is paid off first, the extra amount is added in neither trail, and the calculator does not work out what you do with it: keeping it in the offset, putting it into super or spending it would each lead somewhere different. So the figures say nothing about the offset trail after ${point('B')}. The super trail's loan is followed on to ${point('C')} only to show what it still owes.`
+					text: `From the month after ${point('B')}, when the money in the offset reaches what the offset trail still owes or that trail's loan is paid off first, the extra amount is added in no trail, and the calculator does not work out what you do with it: keeping it in the offset, putting it into super or spending it would each lead somewhere different. So the figures say nothing about the offset trail after ${point('B')}. The super trail's loan is followed on to ${point('C')} only to show what it still owes. With a cushion, the cushion trail is followed after ${point('B')} only to work out how its loan could be paid off.`
 				}
 			]
 		},
@@ -597,14 +627,16 @@ function limitations(f: Facts): { heading: string; items: Limitation[] }[] {
 			heading: 'About what is compared',
 			items: [
 				{
-					id: 'twoTrails',
-					title: 'Two trails only.',
+					id: 'superAndOffsetOnly',
+					title: 'Super and the mortgage offset only.',
 					text: 'Investing outside super, paying off other debts and keeping cash are not compared.'
 				},
 				{
-					id: 'mix',
-					title: 'A mix of the two is not shown.',
-					text: 'Each trail sends the whole extra amount one way. A path that builds the offset first, up to an amount you choose, and then sends the extra amount to super, is not worked out.'
+					// In place of the line that said a path through the offset first and then super is not worked out:
+					// the optional third trail is that path.
+					id: 'cushionTrail',
+					title: 'What the cushion trail leaves out.',
+					text: "The optional cushion trail fills its cushion once and then holds that amount. Taking money out of the cushion and refilling it, a cushion that grows, and moving money from the offset into super later are not worked out. Each would change that trail's dates and amounts."
 				},
 				{
 					id: 'agePension',
@@ -650,13 +682,15 @@ function sums(f: Facts): string[] {
 		"Tax thresholds stay at today's dollar amounts.",
 		'Take-home pay is worked back to a salary for one job with the tax-free threshold claimed. Where more than one salary fits, the lowest is used.',
 		'What you could spare from each pay is worked back the same way to a before-tax amount a year. Where more than one amount fits, the lowest is used.',
-		"The offset trail's deposit is the extra amount less the tax it bears at year end, spread evenly over the year.",
-		"Each month, in order: loan interest on what is owed less the offset, then the repayment; then super's return for the month; then the month's new money lands, in both trails.",
+		'What goes into the offset is the extra amount less the tax it bears at year end, spread evenly over the year.',
+		"Each month, in order: loan interest on what is owed less the offset, then the repayment; then super's return for the month; then the month's new money lands, in every trail.",
 		'The loan rate is charged in twelve equal parts. The super return is turned into the monthly rate that compounds back to it.',
 		'The loan repayment is the minimum for the years left, and stays the same.',
 		// NEW (step 4, a draft for the owner): B and C in place of the comparison; the clearing is gone.
 		// Step 6 of the simple version: "(point ● B)", was "(B)".
-		`The extra amount is added in both trails up to the month the money in the offset reaches what the offset trail still owes (${point('B')}), or the offset trail's loan is paid off first. From the next month it is added in neither trail. The super trail's loan is followed on until its normal repayments alone pay it off (${point('C')}).`,
+		`The extra amount is added in every trail up to the month the money in the offset reaches what the offset trail still owes (${point('B')}), or the offset trail's loan is paid off first. From the next month it is added in no trail. The super trail's loan is followed on until its normal repayments alone pay it off (${point('C')}).`,
+		// The optional third trail: its assumptions, stated with the results (ASIC 2022/603, 7(1)(f)(iii)).
+		`With an offset cushion entered, a third trail is worked out, the cushion trail. The extra amount goes into the offset until the new money there reaches the cushion, then into super. In the month that fills it, only what is needed goes into the offset and the rest goes into super. The cushion is held at the amount entered and is not raised for wages or prices. This trail's loan is paid from super by the rule in the next line, from ${f.preservationAge}, or from the month after the money in the offset and the super together reach what it still owes (${point('D')}) if that comes later. Super pays only what is owed beyond the money in the offset, and the cushion pays the rest.`,
 		// Step 17 (F97 item 3, NEW, approved by the owner 2026-11-26): the TTR payments, the tool's
 		// assumption about how super is drawn down (ASIC 2022/603, 7(1)(d) second exception), stated.
 		// Step 21 (approved by the owner 2026-11-28): followed by why the maximum is used, from How.
@@ -713,6 +747,10 @@ function howSteps(x: WorkedFigures, f: Facts): HowStep[] {
 			lead: 'When the extra amount stops.',
 			// Step 6 of the simple version: "(point ● B)", was "(B)".
 			text: `In this example the money in the offset reaches what the offset trail still owes in ${monthYear(x.b)} (${point('B')}). From the next month the extra amount is added in neither trail, and the run goes on to ${monthYear(x.c)} (${point('C')}), when the loan's normal repayments alone pay it off.`
+		},
+		{
+			lead: 'The optional third trail.',
+			text: 'This example has no offset cushion, so it follows two trails. With one, the same sums also run the cushion trail. Its extra amount goes into the offset, as in the offset trail, until the new money there reaches the cushion, and into super, as in the super trail, from then on. In the month that fills it, only what is needed goes into the offset and the rest goes into super. The cushion stays in the offset and goes on cutting the interest. The extra amount stops in the same month as in the other two.'
 		},
 		{
 			// Step 17 (F97 item 3, NEW, approved by the owner 2026-11-26, with the owner's change: every
@@ -830,7 +868,7 @@ const DESCRIBE = {
 	example: exampleName,
 	/** The paragraphs above the four example charts. The today's-dollars line follows them. */
 	intro: (f: Facts): string[] => [
-		`Each chart follows one extra amount a year, before tax, down two trails. In the super trail it is salary sacrificed into super. In the offset trail it is taken as pay and put in the mortgage offset. ${LINES_SAY}`,
+		`Each chart follows one extra amount a year, before tax, down two trails; none has an offset cushion. In the super trail it is salary sacrificed into super. In the offset trail it is taken as pay and put in the mortgage offset. ${LINES_SAY}`,
 		`${A_IS} ${B_IS} ${C_IS}`,
 		'In the offset trail the money in the offset cuts the interest charged, so its loan falls faster and less money is needed to equal it.',
 		AT_B_IS,
@@ -1115,9 +1153,13 @@ export const TEXT = {
 				`From each $1,000 of the extra amount this year, ${dollars(intoSuper)} reaches super and ${dollars(intoOffset)} reaches the offset.`,
 			payslip: (tested: number, perPay: number, frequency: PayFrequency, perYear: number) =>
 				`In the super trail, ${dollars(tested)} a year before tax takes ${dollarsAndCents(perPay)} out of each ${EACH_PAY[frequency]} pay, by the ATO's withholding formulas. Over a year that is ${dollars(perYear)}.`,
-			yearEnd: (atYearEnd: number, aMonth: number, between: number) =>
-				`Worked out at year end, the cost is ${dollars(atYearEnd)} a year. The offset trail puts that same ${dollars(atYearEnd)} into the offset, ${dollarsAndCents(aMonth)} a month, so both trails cost the same.${between > 0 ? ` The ${dollars(between)} between the two figures is settled in the tax return.` : ''}`,
-			repayment: (repayment: number) => `Your minimum loan repayment is ${dollarsAndCents(repayment)} a month, the same in both trails.`
+			/** Only with a cushion: which of the two ways the cushion trail follows, before its cushion is full and after. */
+			cushionDrawn: (full: YearMonth) =>
+				`Until the cushion is full, in ${monthYear(full)}, the cushion trail puts the extra amount in the offset, as the offset trail does. From then on it puts it into super, as the super trail does.`,
+			cushionNotFull: `Up to ${point('B')} the cushion trail puts the extra amount in the offset, as the offset trail does: the cushion is not full before then.`,
+			yearEnd: (atYearEnd: number, aMonth: number, between: number, cushion: boolean) =>
+				`Worked out at year end, the cost is ${dollars(atYearEnd)} a year. The offset trail puts that same ${dollars(atYearEnd)} into the offset, ${dollarsAndCents(aMonth)} a month, so ${allTrails(cushion)} cost the same.${between > 0 ? ` The ${dollars(between)} between the two figures is settled in the tax return.` : ''}`,
+			repayment: (repayment: number, cushion: boolean) => `Your minimum loan repayment is ${dollarsAndCents(repayment)} a month, the same in ${allTrails(cushion)}.`
 		},
 
 		about: 'About this run',
@@ -1174,6 +1216,59 @@ export const TEXT = {
 		},
 
 		/**
+		 * "Paying off the cushion trail's loan", the same part for the third trail, only when the chart draws
+		 * it (`cushionPayingOffWords`). Super pays what is owed beyond the money in the offset, and the
+		 * cushion the rest. It opens by saying what point D is and is not. `fromCushion` is null when the
+		 * repayments leave nothing for the cushion to pay.
+		 */
+		payingOffCushion: {
+			heading: "Paying off the cushion trail's loan",
+			/** The goal month, on the chart as D, or after B and so not on it. */
+			d: (date: YearMonth) =>
+				`${point('D', true)}, ${monthYear(date)}, is the month the money in the offset and the super from the extra amount would together be enough to pay off this loan. It is not the month the loan is paid off.`,
+			dAfterB: (date: YearMonth) =>
+				`The money in the offset and the super from the extra amount together reach what the cushion trail still owes in ${monthYear(date)}, after ${point('B')}, so the chart has no ${point('D')}. That is not the month the loan is paid off.`,
+			start: (date: YearMonth, from: CushionPayingOffFrom, f: Facts) =>
+				`If you keep working, super can go toward the loan from ${f.preservationAge} only through a transition-to-retirement (TTR) pension. The calculator assumes one starts in ${monthYear(date)}, ${cushionStartWords(from, f)}, with the super from the extra amount, and pays the most it can, ${f.ttrMaximum} of its balance, on that day and on each 1 July, each payment going on the loan. The cushion stays in the offset until it covers what is left.`,
+			/** One line of the list; `rest` when it is only what was still owed beyond the offset. */
+			payment: (date: YearMonth, amount: number, rest: boolean) => `${monthYear(date)}: ${paidAmount(amount)}${rest ? ', what was still owed beyond the money in the offset' : ''}`,
+			byRepayments: (count: number, date: YearMonth, age: AgeAt, fromCushion: number | null) =>
+				`After ${count === 1 ? 'this 1 TTR payment' : `these ${count} TTR payments`}, the loan's normal repayments ${repaymentsEnd(date, age, fromCushion)}`,
+			byLastPayment: (count: number, date: YearMonth, age: AgeAt, fromCushion: number) =>
+				`${count === 1 ? 'This 1 TTR payment brings' : `These ${count} TTR payments bring`} what is owed down to what the offset holds in ${monthYear(date)}, at ${ageWords(age.years, age.months)}. ${cushionPays(fromCushion)}`,
+			atUnrestricted: (amount: number, date: YearMonth, age: AgeAt, fromCushion: number, f: Facts) =>
+				`${fromSixtyFive(f)}: one payment of ${paidAmount(amount)} in ${monthYear(date)} brings what is owed down to what the offset holds, at ${ageWords(age.years, age.months)}. ${cushionPays(fromCushion)}`,
+			atUnrestrictedThenRepayments: (amount: number, date: YearMonth, paidOff: YearMonth, age: AgeAt, fromCushion: number | null, f: Facts) =>
+				`${fromSixtyFive(f)}: one payment of ${paidAmount(amount)} in ${monthYear(date)} goes on the loan, and the loan's normal repayments ${repaymentsEnd(paidOff, age, fromCushion)}`,
+			/** One payment at 65 or over, with no TTR payment before it. `from` is null when it falls after the start month. */
+			unrestrictedStart: (date: YearMonth, from: CushionPayingOffFrom | null, amount: number, age: AgeAt, fromCushion: number, f: Facts) =>
+				`${access(f)[3]} The calculator assumes one payment in ${monthYear(date)}${from ? `, ${cushionStartWords(from, f)},` : ''} of ${paidAmount(amount)} from the super from the extra amount: what the cushion trail still owes then beyond the money in the offset. The loan could then be paid off that month, at ${ageWords(age.years, age.months)}, with ${paidAmount(fromCushion)} from the cushion.`,
+			/** The same when that payment is all the super there is, and does not bring the loan down to the offset. */
+			unrestrictedNotEnough: (date: YearMonth, from: CushionPayingOffFrom | null, amount: number, paidOff: YearMonth, age: AgeAt, fromCushion: number | null, f: Facts) =>
+				`${access(f)[3]} The calculator assumes one payment in ${monthYear(date)}${from ? `, ${cushionStartWords(from, f)},` : ''} of ${paidAmount(amount)}, all the super from the extra amount there is then. The loan's normal repayments then ${repaymentsEnd(paidOff, age, fromCushion)}`,
+			/** No payment at any age: the offset covers what is owed in the start month. */
+			noPayment: (start: YearMonth, from: CushionPayingOffFrom, age: AgeAt, fromCushion: number | null, f: Facts) =>
+				`In ${monthYear(start)}, ${cushionStartWords(from, f)}, the money in the offset covers what the cushion trail still owes, so no payment from super is worked out. ${
+					fromCushion === null
+						? `The loan's normal repayments ${repaymentsEnd(start, age, null)}`
+						: `The loan could be paid off that month, at ${ageWords(age.years, age.months)}, with ${paidAmount(fromCushion)} from the cushion.`
+				}`,
+			/** No payment at any age, and the offset covers what is owed only in a later month. */
+			noPaymentThenRepayments: (start: YearMonth, from: CushionPayingOffFrom, paidOff: YearMonth, age: AgeAt, fromCushion: number | null, f: Facts) =>
+				`In ${monthYear(start)}, ${cushionStartWords(from, f)}, there is no super from the extra amount left to pay with, so no payment from super is worked out. The loan's normal repayments ${repaymentsEnd(paidOff, age, fromCushion)}`,
+			otherWay: (amount: number, date: YearMonth, offset: number) =>
+				`If you retire or leave a job then instead, the super built up to that day can be taken in any amount: one payment of ${dollars(amount)} in ${monthYear(date)}, with the ${paidAmount(offset)} in the offset, could pay off what the cushion trail still owes.`,
+			chartNote: `The chart does not show these payments: its cushion trail's broken line is the loan with no payment from super, up to ${point('B')}.`,
+			/** The offset alone covers what is owed, at any age; `atD` when that is in D's month and D is on the chart. */
+			offsetFirst: (offset: number, owed: number, date: YearMonth, atD: boolean, age: AgeAt) =>
+				`The money in the offset, ${paidAmount(offset)}, reaches what the cushion trail still owes, ${paidAmount(owed)}, in ${monthYear(date)}${atD ? ` (${point('D')})` : ''}, at ${ageWords(age.years, age.months)}, without any super. The loan could be paid off that month with ${paidAmount(owed)} from the cushion, so no payment from super is worked out.`,
+			loanEnds: (date: YearMonth, age: AgeAt) =>
+				`The cushion trail's loan is paid off by its normal repayments in ${monthYear(date)}, at ${ageWords(age.years, age.months)}, without any super, so no payment from super is worked out.`,
+			noGoal:
+				"The cushion trail's loan is paid off by its normal repayments before the money in the offset and the super from the extra amount together reach what it still owes, so no payment from super is worked out."
+		},
+
+		/**
 		 * One of the statements that stay with the results (7(1)(f)), under the chart's lines, beside the
 		 * today's-dollars line and the lawful statement. Removed in step 4 with the summary box's notes,
 		 * restored by the owner on 2026-11-22 (step 5 of the simple version), word for word as approved.
@@ -1219,6 +1314,9 @@ export const TEXT = {
 			reaches: (trail: TrailName, amount: number) => (trail === 'super' ? `${dollars(amount)} reaches super` : `${dollars(amount)} reaches the offset`),
 			tax: (trail: TrailName, amount: number) => (trail === 'super' ? `${dollars(amount)} contributions tax` : `${dollars(amount)} income tax and Medicare levy`),
 			columns: ['Trail', 'Before tax', 'Tax', 'Reaches the trail'],
+			/** Under the two bars, only with a cushion: the row the cushion trail follows. */
+			cushionDrawn: `${TRAIL.cushion}: the offset trail's row until the cushion is full, then the super trail's row.`,
+			cushionNotFull: `${TRAIL.cushion}: the offset trail's row up to ${point('B')}.`,
 			tableRows: { super: `${TRAIL.super} (contributions tax)`, offset: `${TRAIL.offset} (income tax and Medicare levy)` } as Record<TrailName, string>,
 			spoken: (year: number, intoSuper: number, superTax: number, intoOffset: number, offsetTax: number) =>
 				`From each $1,000 of the extra amount in ${financialYear(year)}: ${dollars(intoSuper)} reaches super and ${dollars(superTax)} is contributions tax. ${dollars(intoOffset)} reaches the offset and ${dollars(offsetTax)} is income tax and Medicare levy.`
@@ -1330,7 +1428,7 @@ export const TEXT = {
 			},
 			chart: {
 				title: 'The chart',
-				description: [`Under it, the chart follows the extra amount down both trails, month by month, from the start to ${point('C')}. ${LINES_SAY}`, ...shadedYears(FACTS)]
+				description: [`Under it, the chart follows the extra amount down both trails, month by month, from the start to ${point('C')}. ${LINES_SAY} The examples have no offset cushion. With one, the calculator's chart also draws the cushion trail, from the month its cushion is full, with its own ${point('D')}.`, ...shadedYears(FACTS)]
 			},
 			marks: {
 				title: points('A', 'B', true),
@@ -1355,7 +1453,7 @@ export const TEXT = {
 			payingOff: {
 				title: 'Super toward the loan',
 				description: [
-					`A part for the super trail alone, because only super has rules on when and how it can be taken out. From ${FACTS.preservationAge}, or from the month after ${point('A')} if that comes later, it counts the TTR payments that could pay off what the super trail still owes if you keep working, and gives the month the loan would then be paid off. It also gives the one payment that could do it if you retire or leave a job then.`
+					`A part for the super trail, because only super has rules on when and how it can be taken out. From ${FACTS.preservationAge}, or from the month after ${point('A')} if that comes later, it counts the TTR payments that could pay off what the super trail still owes if you keep working, and gives the month the loan would then be paid off. It also gives the one payment that could do it if you retire or leave a job then. With an offset cushion entered in the calculator, the cushion trail has a part like this of its own.`
 				]
 			},
 			pay: {

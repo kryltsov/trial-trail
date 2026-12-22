@@ -1,8 +1,9 @@
 import { RULES_2026_27 } from '../../rules/2026-27.js';
 import type { Rules } from '../../rules/types.js';
 import { startAgeMonths } from '../index.js';
-import type { ChartMark, ChartRun, CushionTrail, MortgageVsSuperInputs, TrailName, YearMonth } from '../types.js';
+import type { ChartMark, ChartRun, MortgageVsSuperInputs, TrailName, YearMonth } from '../types.js';
 import { ageTicks, linear, roundTicks } from './chart-scale.js';
+import { cushionDrawn, dDrawn, hasExtra } from './drawn.js';
 import { FOUR_EXAMPLES } from './examples.js';
 import { dollars } from './format.js';
 import type { PointLetter } from './point.js';
@@ -58,6 +59,15 @@ export function headStartChart(run: Pick<ChartRun, 'years'>): HeadStartChart | n
 	const intoSuper = Math.round(perThousand.intoSuper);
 	const intoOffset = Math.round(perThousand.intoOffset);
 	return { financialYear: perThousand.financialYear, intoSuper, superTax: THOUSAND - intoSuper, intoOffset, offsetTax: THOUSAND - intoOffset };
+}
+
+/**
+ * The line under the two bars on the row the cushion trail follows, before its cushion is full and after.
+ * Null with no cushion, or when the first year tests nothing and there are no bars.
+ */
+export function headStartCushion(run: ChartRun): string | null {
+	if (!run.cushionTrail || headStartPerThousand(run) === null) return null;
+	return cushionDrawn(run) ? TEXT.charts.headStart.cushionDrawn : TEXT.charts.headStart.cushionNotFull;
 }
 
 export interface HeadStartWords {
@@ -148,32 +158,6 @@ export interface SimpleChartModel {
  */
 export function chartIndex(mark: ChartMark): number {
 	return mark.row + 1;
-}
-
-/**
- * Whether anything was added in any month: with no extra amount (or no room under the cap for it)
- * there is nothing to follow. The chart and the words under it both ask here, so they agree.
- */
-export function hasExtra(run: ChartRun): boolean {
-	return run.months.some((month) => month.superTrail.tested.ofTheDay !== 0 || month.offsetTrail.offset.ofTheDay !== 0);
-}
-
-/**
- * The third trail when the chart draws it, or null. It is drawn when its cushion is full before B:
- * until then it is the offset trail, and one that is full only in B's own month, or not by B, has no
- * line of its own. The chart and the words under it both ask here, so they agree.
- */
-export function cushionDrawn(run: ChartRun): (CushionTrail & { cushionFull: ChartMark }) | null {
-	const trail = run.cushionTrail;
-	if (!trail || !hasExtra(run) || trail.cushionFull === null) return null;
-	if (run.goal !== null && trail.cushionFull.row >= run.goal.row) return null;
-	return { ...trail, cushionFull: trail.cushionFull };
-}
-
-/** The third trail's goal month when the chart marks it, D: at or before B, as A is. */
-export function dDrawn(run: ChartRun): ChartMark | null {
-	const d = cushionDrawn(run)?.goal ?? null;
-	return d !== null && (run.goal === null || d.row <= run.goal.row) ? d : null;
 }
 
 /**

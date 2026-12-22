@@ -24,7 +24,7 @@
 	// the walk (with its own box). It is outside the held part, so the hold is as it was.
 	import type { Snippet } from 'svelte';
 	import type { AsEntered, ChartOutcome, MortgageVsSuperInputs } from '../types.js';
-	import { headStartChart, simpleChart } from './chart-models.js';
+	import { headStartChart, headStartCushion, simpleChart } from './chart-models.js';
 	import ChartWords from './ChartWords.svelte';
 	import { describeChart } from './description.js';
 	import { hintParts, LINES_ON_STEP, type WalkHints, type WalkStep } from './explainer.js';
@@ -32,7 +32,7 @@
 	import { NEEDED_FIELDS } from './fields.js';
 	import HeadStart from './HeadStart.svelte';
 	import HintLine from './HintLine.svelte';
-	import { payingOffWords } from './paying-off.js';
+	import { cushionPayingOffWords, payingOffWords, type PayingOffWords } from './paying-off.js';
 	import PointWords from './PointWords.svelte';
 	import SimpleChart from './SimpleChart.svelte';
 	import { LAWFUL_STATEMENT, TEXT } from './text.js';
@@ -78,6 +78,8 @@
 	const twoThings = $derived(words.twoThings(inputs.superReturn, FACTS));
 	/** Paying off the super trail's loan from super (step 17). Null when nothing is followed. */
 	const paying = $derived(outcome.ok ? payingOffWords(outcome.chart, inputs) : null);
+	/** The same for the cushion trail. Null when the chart does not draw it, as in the walk's examples. */
+	const cushionPaying = $derived(outcome.ok ? cushionPayingOffWords(outcome.chart, inputs) : null);
 	/** The today's-dollars line split at its hint's words, in the walk only. */
 	const dollarsParts = $derived(hints && described ? hintParts(described.todaysDollars, [hints.todaysDollars]) : null);
 </script>
@@ -111,22 +113,26 @@
 {/snippet}
 
 <!-- Step 17: the part's heading, the start, the list of TTR payments, then how the loan is paid
-     off, the other way, the chart note and the today's-dollars line. -->
-{#snippet payingOffPart()}
-	{#if paying}
-		<h3>{paying.heading}</h3>
-		<p><PointWords text={paying.opening} /></p>
-		{#if paying.payments.length > 0}
-			<ul class="tt-payments">
-				{#each paying.payments as line (line)}
-					<li>{line}</li>
-				{/each}
-			</ul>
-		{/if}
-		{#each paying.after as sentence (sentence)}
-			<p><PointWords text={sentence} /></p>
-		{/each}
+     off, the other way, the chart note and the today's-dollars line. Drawn for each trail that has the
+     part by the same code; the cushion trail's says first what point D is (`point`). -->
+{#snippet loanPaidOff(part: PayingOffWords & { point?: string | null })}
+	<h3>{part.heading}</h3>
+	{#if part.point}<p><PointWords text={part.point} /></p>{/if}
+	<p><PointWords text={part.opening} /></p>
+	{#if part.payments.length > 0}
+		<ul class="tt-payments">
+			{#each part.payments as line (line)}
+				<li>{line}</li>
+			{/each}
+		</ul>
 	{/if}
+	{#each part.after as sentence (sentence)}
+		<p><PointWords text={sentence} /></p>
+	{/each}
+{/snippet}
+
+{#snippet payingOffPart()}
+	{#if paying}{@render loanPaidOff(paying)}{/if}
 {/snippet}
 
 {#snippet payPart()}
@@ -134,9 +140,9 @@
 		{@const head = headStartChart(outcome.chart)}
 		<h3>{words.pay.heading}</h3>
 		{#each payChange(outcome.chart, inputs) as line (line)}
-			<p>{line}</p>
+			<p><PointWords text={line} /></p>
 		{/each}
-		{#if head}<HeadStart chart={head} />{/if}
+		{#if head}<HeadStart chart={head} cushion={headStartCushion(outcome.chart)} />{/if}
 	{/if}
 {/snippet}
 
@@ -210,6 +216,11 @@
 		{#if paying}
 			<div class="tt-block" data-block="paying-off">
 				{@render payingOffPart()}
+			</div>
+		{/if}
+		{#if cushionPaying}
+			<div class="tt-block" data-block="paying-off-cushion">
+				{@render loanPaidOff(cushionPaying)}
 			</div>
 		{/if}
 		<div class="tt-block" data-block="pay">

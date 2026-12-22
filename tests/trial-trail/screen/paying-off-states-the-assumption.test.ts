@@ -26,7 +26,7 @@ const moved: Rules = {
 const S1 =
 	"From 60, or from the month after point ● A if that comes later, the super from the extra amount is treated as a transition-to-retirement pension paying the most the law allows, 10% of its balance, on its first day and each 1 July, each payment going on the super trail's loan. Super added after it starts counts from the next 1 July. From 65, what is still owed is paid in one payment. The maximum is used because it shows how few years super could take; any amount from 4% to 10% a year is allowed while you work, and smaller payments would take more years.";
 const L1 = {
-	title: 'Only the super from the extra amount pays the loan.',
+	title: 'Only the super from the extra amount is counted.',
 	text: 'The TTR payments are worked out on the super the extra amount built, because the calculator does not ask for the rest of your super. A real TTR pension can hold all of it, so each 10% would be larger, and fewer payments could pay off the loan.'
 };
 

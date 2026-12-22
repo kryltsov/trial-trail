@@ -21,9 +21,9 @@ Nothing needs installing.
 ## Mortgage Offset vs Super
 
 For an Australian with a home loan and an offset account. It follows one extra amount of pay down
-two trails: salary sacrificed into super, or taken as pay and put in the offset. It shows, month by
-month and in today's dollars, how each trail pays off the loan, and what super could pay toward the
-loan from 60.
+two trails: salary sacrificed into super, or taken as pay and put in the offset. An optional third
+trail puts it in the offset up to a cushion you choose, then into super. It shows, month by month and
+in today's dollars, how each trail pays off the loan, and what super could pay toward the loan from 60.
 
 It works out tax from your pay with the 2026-27 rules, keeps the extra amount under the
 concessional contributions cap with your employer's super counted, and runs the loan a month at a
@@ -68,11 +68,11 @@ and ran its own worked example. We did not see its code.
 
 | | Savings Mate | Mortgage Offset vs Super |
 |---|---|---|
-| What you enter | 5 figures: the extra amount a year, your marginal tax rate, the loan rate, the super return, the years | Take-home pay or salary, month and year of birth, salary sacrifice already in place, the loan still owing and its years left, the extra amount, and 4 rates; a retirement age if you choose |
+| What you enter | 5 figures: the extra amount a year, your marginal tax rate, the loan rate, the super return, the years | Take-home pay or salary, month and year of birth, salary sacrifice already in place, the loan still owing and its years left, the extra amount, and 4 rates; a retirement age and an offset cushion if you choose |
 | Tax | The marginal rate you type | Worked out from your pay with the 2026-27 rules |
 | The contributions cap | Described in a note | The extra amount is held under it, employer super counted |
 | The loan | A rate | The balance, years left and repayments, a month at a time |
-| The result | One figure, the difference between the two paths after the years you enter, with a breakdown | A chart of both trails month by month, with the month the loan is paid off in each |
+| The result | One figure, the difference between the two paths after the years you enter, with a breakdown | A chart of two trails, or three with a cushion, month by month, with the month the money built reaches what is owed in each |
 | Super from 60 | A note on preservation age | A part of the results gives the payments super could make toward the loan from 60. |
 | Dollars | A note: "today's dollars before inflation" | Today's dollars, brought back at the wage-growth figure (ASIC's 3.7% unless you change it) |
 | Low, baseline and high | None offered | Offered for the loan rate and the super return |

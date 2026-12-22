@@ -1,7 +1,7 @@
 import { FACTS, type Facts } from './facts.js';
 
 /**
- * The page's own words, around the fields: the title, the heading, the opening, the two trail
+ * The page's own words, around the fields: the title, the heading, the opening, the trail
  * lines, the snapshot and privacy lines, and "Before you start". `text.ts` holds them as
  * `TEXT.page`, the same object, so the tool reads them where it reads every other word.
  *
@@ -33,13 +33,18 @@ export function openingWords(f: Facts): string[] {
 }
 
 /**
- * The two trail lines (the plan, F61 item 9, approved by the owner on 2026-11-04). Step 16 of the
+ * The trail lines: the two trails every run has, and the optional third, the cushion trail, which a run has
+ * only when an offset cushion is entered. The first two (the plan, F61 item 9, approved by the owner on 2026-11-04). Step 16 of the
  * simple version (the owner, NEW, approved 2026-11-25): " -" after each lead, was ":".
  */
 export function trailWords(f: Facts): Para[] {
 	return [
 		{ lead: 'The super trail -', text: `the extra amount is salary sacrificed into super, where it can go toward the loan from ${f.preservationAge}.` },
-		{ lead: 'The offset trail -', text: 'the extra amount is taken as pay, taxed, and put in your offset, where it goes toward the loan now.' }
+		{ lead: 'The offset trail -', text: 'the extra amount is taken as pay, taxed, and put in your offset, where it goes toward the loan now.' },
+		{
+			lead: 'The cushion trail (optional) -',
+			text: 'the extra amount goes into your offset, as in the offset trail, until it holds an amount you choose, the cushion. After that it goes into super, as in the super trail.'
+		}
 	];
 }
 
@@ -88,7 +93,7 @@ const WHAT_IT_IS_FOR: Para = {
 	lead: 'What it is for.',
 	// The owner's change, 2026-11-08 (step 5f, N23): the headline names the month the figures are for.
 	// The owner's change, 2026-11-13: the comparison said first, then what it shows; super's 15% named, read from the rules.
-	text: `Comparing two places for the same part of your pay: your mortgage offset, after income tax, or super, by salary sacrifice, taxed at ${FACTS.contributionsTax} on the way in. For each, it shows when it could pay off your home loan and what it adds up to, under figures and assumptions you set.`
+	text: `Comparing two places for the same part of your pay: your mortgage offset, after income tax, or super, by salary sacrifice, taxed at ${FACTS.contributionsTax} on the way in. For each, it shows when it could pay off your home loan and what it adds up to, under figures and assumptions you set. With an optional cushion, it also follows a third trail: your offset first, up to the amount you choose, then super.`
 };
 
 /**
@@ -109,7 +114,7 @@ export const PAGE_TEXT = {
 	/** The opening, in place of the old lead. */
 	opening: openingWords(FACTS),
 	trails: trailWords(FACTS),
-	trailsBoth: "Everything else is the same in both: your pay, your loan's repayments, and your employer's super.",
+	trailsBoth: "Everything else is the same in every trail: your pay, your loan's repayments, and your employer's super.",
 	snapshot: 'It is a snapshot of the figures you enter today. After a pay rise or a rate change, enter the new figures and run it again.',
 	/**
 	 * The tool's own privacy line names no one: anyone can host this code, and "this calculator"

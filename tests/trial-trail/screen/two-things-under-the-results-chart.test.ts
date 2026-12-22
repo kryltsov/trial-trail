@@ -55,7 +55,7 @@ describe('"Two things the figures do not show." under the results chart', () => 
 		);
 		// Then, opening the part after the chart, "Two things" and the lawful statement.
 		// A plain box, with no landmark and no name: one region named "Results" on the page.
-		expect(results).toMatch(/<div class="tt-results tt-more">\s*\{@render statementsPart\(\)\}\s*\{#if paying\}\s*<div class="tt-block" data-block="paying-off">\s*\{@render payingOffPart\(\)\}\s*<\/div>\s*\{\/if\}\s*<div class="tt-block" data-block="pay">/);
+		expect(results).toMatch(/<div class="tt-results tt-more">\s*\{@render statementsPart\(\)\}\s*\{#if paying\}\s*<div class="tt-block" data-block="paying-off">\s*\{@render payingOffPart\(\)\}\s*<\/div>\s*\{\/if\}\s*\{#if cushionPaying\}\s*<div class="tt-block" data-block="paying-off-cushion">\s*\{@render loanPaidOff\(cushionPaying\)\}\s*<\/div>\s*\{\/if\}\s*<div class="tt-block" data-block="pay">/);
 		expect(results.match(/<section\b/g)).toHaveLength(1);
 		expect(results).not.toMatch(/aria-label=\{words\.heading\}/);
 		// The walk (step 13: the whole result, box 5 above today's dollars), in the same order.

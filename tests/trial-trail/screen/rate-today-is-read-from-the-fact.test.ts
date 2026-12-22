@@ -33,7 +33,7 @@ describe('Step 5c: the approved words, as the page shows them', () => {
 		expect(TEXT.page.before.items[0]).toEqual({
 			lead: 'What it is for.',
 			// The owner's change to these words, 2026-11-08 (step 5f, N23): the headline names the month.
-			text: 'Comparing two places for the same part of your pay: your mortgage offset, after income tax, or super, by salary sacrifice, taxed at 15% on the way in. For each, it shows when it could pay off your home loan and what it adds up to, under figures and assumptions you set.'
+			text: 'Comparing two places for the same part of your pay: your mortgage offset, after income tax, or super, by salary sacrifice, taxed at 15% on the way in. For each, it shows when it could pay off your home loan and what it adds up to, under figures and assumptions you set. With an optional cushion, it also follows a third trail: your offset first, up to the amount you choose, then super.'
 		});
 	});
 

@@ -8,6 +8,7 @@ import { factsFrom } from '$lib/trial-trail/mortgage-vs-super/screen/view.js';
  * adds F11, F24, F28, F30 and "no market fall is shown" (F20). The owner added the low income
  * super tax offset on 2026-10-12, in step 3b's plan. Step 4 of the simple version (2026-11-19) took
  * out "Clearing the loan" with the clearing, and rewrote "After the extra amount stops" for B and C.
+ * The optional third trail replaced "Two trails only." and "A mix of the two is not shown.".
  */
 describe('The limitations cover the list, each with what it does', () => {
 	const facts = factsFrom();
@@ -33,8 +34,8 @@ describe('The limitations cover the list, each with what it does', () => {
 		['redraw', 'Not in v1: redraw as distinct from offset'],
 		['minimumRepayment', 'the minimum repayment only'],
 		['extraStops', 'F28 and F30: the extra amount stops, and cash set aside earns nothing'],
-		['twoTrails', 'Not in v1: a third trail'],
-		['mix', 'F61 item 8: a mix of the two, the first thing in v2'],
+		['superAndOffsetOnly', 'Not in v1: investing outside super, other debts, cash'],
+		['cushionTrail', 'what the optional third trail leaves out'],
 		['agePension', 'Not in v1: the Age Pension and Centrelink'],
 		['onePerson', 'Not in v1: spouse splitting'],
 		['lifeEvents', 'Not in v1: a life-events model'],
@@ -62,7 +63,7 @@ describe('The limitations cover the list, each with what it does', () => {
 	it("the owner, 2026-10-13 (step 2c): the low income super tax offset, in the owner's words, straight after Division 293", () => {
 		const item = byId.get('lowIncomeSuperOffset')!;
 		expect(`${item.title} ${item.text}`).toBe(
-			'The low income super tax offset is not counted. On a low income the government pays back some or all of the 15% contributions tax, so at those incomes the super trail can be shown lower than it would be. It is flagged from the first year the extra amount would have added to it.'
+			'The low income super tax offset is not counted. On a low income the government pays back some or all of the 15% contributions tax, so at those incomes a trail that puts the extra amount into super can be shown lower than it would be. It is flagged from the first year the extra amount would have added to it in the super trail.'
 		);
 		const aboutSuper = groups.find((group) => group.heading === 'About super')!.items.map((entry) => entry.id);
 		expect(aboutSuper.indexOf('lowIncomeSuperOffset')).toBe(aboutSuper.indexOf('division293') + 1);
@@ -70,14 +71,15 @@ describe('The limitations cover the list, each with what it does', () => {
 		expect(/\$\d/.test(item.text)).toBe(false);
 	});
 
-	it('the owner, 2026-11-03 (F61 item 8): a mix of the two is not shown, straight after "Two trails only."', () => {
-		const item = byId.get('mix')!;
-		expect(item.title).toBe('A mix of the two is not shown.');
+	it('what the cushion trail leaves out, straight after "Super and the mortgage offset only."', () => {
+		expect(byId.get('superAndOffsetOnly')).toMatchObject({ title: 'Super and the mortgage offset only.', text: 'Investing outside super, paying off other debts and keeping cash are not compared.' });
+		const item = byId.get('cushionTrail')!;
+		expect(item.title).toBe('What the cushion trail leaves out.');
 		expect(item.text).toBe(
-			'Each trail sends the whole extra amount one way. A path that builds the offset first, up to an amount you choose, and then sends the extra amount to super, is not worked out.'
+			"The optional cushion trail fills its cushion once and then holds that amount. Taking money out of the cushion and refilling it, a cushion that grows, and moving money from the offset into super later are not worked out. Each would change that trail's dates and amounts."
 		);
 		const compared = groups.find((group) => group.heading === 'About what is compared')!.items.map((entry) => entry.id);
-		expect(compared.indexOf('mix')).toBe(compared.indexOf('twoTrails') + 1);
+		expect(compared.indexOf('cushionTrail')).toBe(compared.indexOf('superAndOffsetOnly') + 1);
 	});
 
 	it("the owner, 2026-11-04 (F61 items 12 and 14): study loans name the way to the salary form and to the extra amount's year form", () => {
@@ -90,7 +92,7 @@ describe('The limitations cover the list, each with what it does', () => {
 	it('the owner, 2026-10-12: the extra amount also stops when the loan is paid off; since step 4 that month is B', () => {
 		expect(byId.get('extraStops')!.title).toBe('After the extra amount stops.');
 		const text = byId.get('extraStops')!.text;
-		expect(text).toContain("From the month after point ● B, when the money in the offset reaches what the offset trail still owes or that trail's loan is paid off first, the extra amount is added in neither trail");
+		expect(text).toContain("From the month after point ● B, when the money in the offset reaches what the offset trail still owes or that trail's loan is paid off first, the extra amount is added in no trail");
 		// The limitation's effect, as 7(1)(f)(ii) asks.
 		expect(text).toContain('So the figures say nothing about the offset trail after point ● B.');
 		expect(text).not.toContain('target age');
@@ -107,8 +109,9 @@ describe('The limitations cover the list, each with what it does', () => {
 
 	it('the sums table is headed "How the sums are done" (the owner, 2026-10-12)', () => {
 		expect(TEXT.statements.assumptions.sumsHeading).toBe('How the sums are done');
-		// Step 4: the clearing's item went with the clearing. Step 17: the TTR payments' line (S1).
-		expect(TEXT.statements.assumptions.sums(facts)).toHaveLength(13);
+		// Step 4: the clearing's item went with the clearing. Step 17: the TTR payments' line (S1). Then the
+		// optional third trail's line.
+		expect(TEXT.statements.assumptions.sums(facts)).toHaveLength(14);
 	});
 
 	it('the four classes of assumption are named', () => {

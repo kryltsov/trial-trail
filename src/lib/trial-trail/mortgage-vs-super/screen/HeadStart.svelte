@@ -7,9 +7,11 @@
 	// reader is given one sentence for the whole picture.
 	import { headStartWords, type HeadStartChart } from './chart-models.js';
 	import { onPaper, PAPER_WIDTH } from './paper.js';
+	import PointWords from './PointWords.svelte';
 	import TableFold from './TableFold.svelte';
 
-	let { chart }: { chart: HeadStartChart } = $props();
+	/** `cushion`: with an offset cushion, the line under the bars on the row the cushion trail follows. */
+	let { chart, cushion = null }: { chart: HeadStartChart; cushion?: string | null } = $props();
 
 	const THOUSAND = 1000;
 	/** The surface that shows between what arrives and the tax, in pixels. */
@@ -46,6 +48,7 @@
 			</p>
 		{/each}
 	</div>
+	{#if cushion}<p class="tt-cushion-row" data-line="cushion-row"><PointWords text={cushion} /></p>{/if}
 	<TableFold summary={words.fold} table={words.table} />
 </figure>
 
@@ -66,6 +69,10 @@
 		margin-top: 0.75rem;
 		font-size: 0.875rem;
 		font-weight: 600;
+	}
+	.tt-cushion-row {
+		margin-top: 0.75rem;
+		font-size: 0.875rem;
 	}
 	.tt-picture > svg {
 		display: block;

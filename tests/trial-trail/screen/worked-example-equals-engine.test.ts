@@ -63,6 +63,8 @@ describe('The worked example is the engine\'s', () => {
 			"4. Work out each year's amounts.",
 			'5. Run both trails, a month at a time.',
 			'When the extra amount stops.',
+			// The optional third trail, which the example does not have.
+			'The optional third trail.',
 			// Step 17 (F97 item 3, NEW, approved by the owner 2026-11-26).
 			"Paying off the super trail's loan."
 		]);

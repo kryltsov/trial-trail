@@ -3,7 +3,7 @@ import { openingWords, TEXT, trailWords } from '$lib/trial-trail/mortgage-vs-sup
 import { factsFrom } from '$lib/trial-trail/mortgage-vs-super/screen/view.js';
 
 /**
- * The page's opening and the two trail lines (the plan, F61 items 7 and 9). The opening was
+ * The page's opening and the trail lines, the third for the optional cushion trail (the plan, F61 items 7 and 9). The opening was
  * approved by the owner on 2026-11-03, with "and from then the super rules let you start taking it out"
  * settled on approving step 5a's plan (2026-11-04), and "until the offset could pay off the loan or
  * you reach an age you choose" on 2026-11-11 (step 5l); the trail lines on 2026-11-04, with " -"
@@ -32,15 +32,19 @@ describe('The opening', () => {
 	});
 });
 
-describe('The two trail lines', () => {
+describe('The trail lines', () => {
 	const facts = factsFrom();
 
 	it('are the approved words', () => {
 		expect(TEXT.page.trails).toEqual([
 			{ lead: 'The super trail -', text: 'the extra amount is salary sacrificed into super, where it can go toward the loan from 60.' },
-			{ lead: 'The offset trail -', text: 'the extra amount is taken as pay, taxed, and put in your offset, where it goes toward the loan now.' }
+			{ lead: 'The offset trail -', text: 'the extra amount is taken as pay, taxed, and put in your offset, where it goes toward the loan now.' },
+			{
+				lead: 'The cushion trail (optional) -',
+				text: 'the extra amount goes into your offset, as in the offset trail, until it holds an amount you choose, the cushion. After that it goes into super, as in the super trail.'
+			}
 		]);
-		expect(TEXT.page.trailsBoth).toBe("Everything else is the same in both: your pay, your loan's repayments, and your employer's super.");
+		expect(TEXT.page.trailsBoth).toBe("Everything else is the same in every trail: your pay, your loan's repayments, and your employer's super.");
 	});
 
 	it('reads 60 from the rules', () => {

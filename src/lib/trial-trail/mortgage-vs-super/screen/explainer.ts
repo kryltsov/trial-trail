@@ -1,5 +1,5 @@
 import type { ChartOutcome, ChartRun, MortgageVsSuperInputs } from '../types.js';
-import { hasExtra } from './chart-models.js';
+import { hasExtra } from './drawn.js';
 import type { LineId } from './description.js';
 import { FACTS } from './facts.js';
 import type { HintParagraph, HintPart } from './hint.js';

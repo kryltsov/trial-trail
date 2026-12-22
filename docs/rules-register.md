@@ -611,8 +611,8 @@ the band or the 12% fails until the offset follows.
 
 **How the engine's figure maps to the law's.** For one job with salary S, sacrifice already in
 place E and an amount tested X, taxable income in the super trail is S - E - X and the reportable
-contributions add E + X back. The income tested is S, the salary before any sacrifice, in both
-trails: salary sacrifice does not bring anyone under the limit. The engine compares the salary with
+contributions add E + X back. The income tested is S, the salary before any sacrifice, in every
+trail: salary sacrifice does not bring anyone under the limit. The engine compares the salary with
 the year's limit. Its figure can be out both ways. It is too low when the person has other income
 (interest, dividends, rent, a second job), reportable fringe benefits, a net investment loss or
 foreign income, and the flag can then show for someone the law would not pay. It is too high when
@@ -621,7 +621,7 @@ $31,000), and the flag can then be missed. The 12% is required by law, so its si
 person's to influence and it is not a reportable contribution; it is still a concessional
 contribution the offset is paid on (the ATO page: "including super guarantee amounts").
 
-**Decided by the owner on 2026-10-13 (F49), in step 2c's plan: flagged, not worked out.** Neither
+**Decided by the owner on 2026-10-13 (F49), in step 2c's plan: flagged, not worked out.** No
 trail's figure changes. For each year of the run the engine works out:
 
 > offset on C = nil when C is nil; otherwise 15% of C, no less than $10, no more than the year's
@@ -630,13 +630,17 @@ trail's figure changes. For each year of the run the engine works out:
 > not counted = offset on (employer's contribution + existing sacrifice + extra added) less offset
 > on (employer's contribution + existing sacrifice)
 
-where the employer's contribution and the existing sacrifice are for the whole year (both trails
-have them), and the extra added is the amount tested that year for the months it was added in (none
+where the employer's contribution and the existing sacrifice are for the whole year (every trail
+has them), and the extra added is the amount tested that year for the months it was added in (none
 after the goal month). The flag, `LOW_INCOME_SUPER_OFFSET_NOT_COUNTED`, is raised for the first year
 in which that is a cent or more, and carries that year's amount. Where the employer's 12% alone
-earns the whole offset, both trails get the same payment and nothing is flagged: in 2026-27 that is
+earns the whole offset, every trail gets the same payment and nothing is flagged: in 2026-27 that is
 every salary from $27,778 (500 / 0.15 / 0.12) to $37,000. From 2027-28 $810 is by design what a
 $45,000 salary's 12% earns, so there is nearly always room below it.
+
+The flag's amount is the super trail's. The cushion trail puts the extra amount into super only once
+its cushion is full, so its amount for a year is the same or less, and the note says so when a
+cushion is entered.
 
 **What the flag leaves out.** The payment arrives after the year ends and would then earn the super
 return; the amount the flag carries is one year's, in that year's dollars, with no earnings on it.
@@ -1460,6 +1464,9 @@ entries above.
    the sums are done" with why the maximum is used, and the limitations). (c) The one payment at
    65 is the law's own limit (from 65 super can be taken in any amount), not a length the tool
    chooses.
+   The optional cushion trail (December 2026) uses the same payments on its own loan, from the later
+   of 60 and the month after point D, until the money in its offset covers what is left. They are
+   the same rate and the same manner of drawdown, so the reading above is applied to them too.
 3. **Subsection 6(1) has lost its "(1)"** in the compilation's text. Section 6 is about
    retirement estimates by fund trustees and does not apply to the tool.
 

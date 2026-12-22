@@ -103,6 +103,9 @@
 		type PerPayKept
 	} from './view.js';
 
+	/** Whose dot each trail line on the introduction has, in the lines' order. */
+	const TRAIL_LINES = ['super', 'offset', 'cushion'] as const;
+
 	// `local` is set only by the offline copy: one file opened from the visitor's own computer. It
 	// adds the "Local mode" note and puts the copy's own privacy line in place of the tool's (step
 	// 4's plan). The offline file sets its own title as it is built.
@@ -725,15 +728,17 @@
 				{#each page.opening as paragraph (paragraph)}
 					<p class="tt-lead">{paragraph}</p>
 				{/each}
-				<!-- The two trail lines (step 16 of the simple version, the owner, 2026-11-25): a list whose
-				     bullet is the trail's own dot, the super trail's blue and the offset trail's orange, as the
+				<!-- The trail lines (step 16 of the simple version, the owner, 2026-11-25; the third, the optional
+				     cushion trail, since the offset cushion): a list whose
+				     bullet is the trail's own dot, the super trail's blue, the offset trail's orange and
+				     the cushion trail's plum, as the
 				     point lines under a chart have theirs (`ChartWords.svelte`), hidden from screen readers.
-				     Both lines are drawn alike but for the dot's colour (RG 36.24). "Everything else ..."
+				     The lines are drawn alike but for the dot's colour (RG 36.24). "Everything else ..."
 				     follows as a paragraph of its own, with no bullet. `role="list"`: with its bullets set to
 				     none, Safari would otherwise not announce it as a list. -->
 				<ul class="tt-trails" data-block="trails" role="list">
 					{#each page.trails as trail, n (trail.lead)}
-						<li class="tt-trail" data-trail={n === 0 ? 'super' : 'offset'}
+						<li class="tt-trail" data-trail={TRAIL_LINES[n]}
 							><span class="tt-trail-bullet" aria-hidden="true">{POINT_DOT}</span><span class="tt-trail-text"
 								><strong>{trail.lead}</strong> {trail.text}</span
 							></li
@@ -1012,9 +1017,9 @@
 	.tt-record {
 		font-size: 0.9375rem;
 	}
-	/* The two trail lines (step 16 of the simple version): the point lines' look (`ChartWords.svelte`),
+	/* The trail lines (step 16 of the simple version): the point lines' look (`ChartWords.svelte`),
 	   the bullet in a gutter of its own so a line that wraps starts where its text starts, and half a
-	   line after each (the paragraph after the list keeps its own 0.75rem). The two lines share every
+	   line after each (the paragraph after the list keeps its own 0.75rem). The lines share every
 	   rule but the dot's colour. */
 	.tt-trails {
 		margin: 0.75rem 0 0;
@@ -1039,6 +1044,9 @@
 	}
 	.tt-trails li[data-trail='offset'] .tt-trail-bullet {
 		color: var(--tt-offset, #d95926);
+	}
+	.tt-trails li[data-trail='cushion'] .tt-trail-bullet {
+		color: var(--tt-cushion, #a23a78);
 	}
 	.tt-privacy {
 		padding: 0.6rem 0.75rem;

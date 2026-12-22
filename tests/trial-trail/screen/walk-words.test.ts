@@ -51,7 +51,7 @@ describe("The walk's words", () => {
 			"The first line of the results: the figures the run is worked out from, read back in one sentence. Here they are the example's; in the calculator they are the figures you set. Nothing in this walk can be changed."
 		]);
 		expect(s.chart.description).toEqual([
-			'Under it, the chart follows the extra amount down both trails, month by month, from the start to point ● C. Solid lines show what the extra amount has built in each trail. Dashes and dots show what each trail still owes on the loan.',
+			'Under it, the chart follows the extra amount down both trails, month by month, from the start to point ● C. Solid lines show what the extra amount has built in each trail. Dashes and dots show what each trail still owes on the loan. The examples have no offset cushion. With one, the calculator\'s chart also draws the cushion trail, from the month its cushion is full, with its own point ● D.',
 			'The shaded years are 60 to 65. From 60, super can be used on the loan once you stop working in a job. If you retire, or leave one of your jobs, the super built up to that day can be taken, all of it or in parts, then or later. Starting work again does not change that: only what a new job pays into super after that day stays locked, until you leave that job too or turn 65.',
 			'If you keep working without leaving a job, super can be drawn only as a transition-to-retirement (TTR) pension: each year at least 4% and at most 10% of its balance. That is why 60 to 65 is shaded: drawn this way, paying off what the super trail still owes can take more than one year. The results count those payments, and give the month the loan would then be paid off. From 65 the limit ends, and super can be taken in any amount, whether you work or not.'
 		]);
@@ -65,7 +65,7 @@ describe("The walk's words", () => {
 		]);
 		// Step 17 (F97 item 3, NEW, approved by the owner 2026-11-26).
 		expect(s.payingOff.description).toEqual([
-			'A part for the super trail alone, because only super has rules on when and how it can be taken out. From 60, or from the month after point ● A if that comes later, it counts the TTR payments that could pay off what the super trail still owes if you keep working, and gives the month the loan would then be paid off. It also gives the one payment that could do it if you retire or leave a job then.'
+			'A part for the super trail, because only super has rules on when and how it can be taken out. From 60, or from the month after point ● A if that comes later, it counts the TTR payments that could pay off what the super trail still owes if you keep working, and gives the month the loan would then be paid off. It also gives the one payment that could do it if you retire or leave a job then. With an offset cushion entered in the calculator, the cushion trail has a part like this of its own.'
 		]);
 		expect(s.pay.description).toEqual([
 			'The next part of the results: what the extra amount takes out of pay in the super trail, what the offset trail puts in the offset from the same pay, and the loan repayment both trails make. Its small chart shows what reaches each trail from each $1,000, after tax.'

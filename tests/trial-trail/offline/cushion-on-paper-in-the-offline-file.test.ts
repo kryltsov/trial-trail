@@ -6,8 +6,9 @@ import { offlineSession, typeFirstExample, type OfflineSession } from '../lib/of
 /**
  * The cushion on a printed page. With $50,000 entered: the field with its figure, a row in the
  * assumptions table, the scenario, and the chart with its lines told apart by width, as paper may have no
- * colour. Left blank, or at $0: no word about a cushion in the results, the field not printed, and the
- * same words on the sheet either way.
+ * colour. Left blank, or at $0: no word about a cushion in any part worked out from the figures, the field not
+ * printed, and the same words on the sheet either way. The fixed words around them tell of the optional third
+ * trail for every visitor.
  */
 let session: OfflineSession;
 
@@ -48,7 +49,15 @@ describe('The printed page', () => {
 			await typeFirstExample(page, TEXT.extraForm.toYear.link, cushion === null ? {} : { cushion });
 			const text = await printed(page);
 			expect(await page.locator('[data-field="cushion"]').isVisible()).toBe(false);
-			expect(text).not.toMatch(/cushion/i);
+			// Everything worked out from the figures: the chart's block, paying off, the pay part, the notes and the
+			// assumptions table. Each is on the sheet, and none names a cushion.
+			for (const block of ['chart', 'paying-off', 'pay', 'about']) {
+				const part = page.locator(`[data-column="results"] [data-block="${block}"]`);
+				expect(await part.isVisible(), block).toBe(true);
+				expect(await part.innerText(), block).not.toMatch(/cushion/i);
+			}
+			expect(await page.locator('[data-block="paying-off-cushion"]').count()).toBe(0);
+			expect(await page.locator('[data-block="assumptions"] table').first().innerText()).not.toMatch(/cushion/i);
 			sheets.push(text);
 			await context.close();
 		}

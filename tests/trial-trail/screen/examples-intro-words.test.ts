@@ -16,7 +16,7 @@ describe('"Four examples": the words above the charts', () => {
 	it('the heading and the six paragraphs (the shaded years two of their own since step 6)', () => {
 		expect(words.heading).toBe('Four examples');
 		expect(words.intro(FACTS)).toEqual([
-			'Each chart follows one extra amount a year, before tax, down two trails. In the super trail it is salary sacrificed into super. In the offset trail it is taken as pay and put in the mortgage offset. Solid lines show what the extra amount has built in each trail. Dashes and dots show what each trail still owes on the loan.',
+			'Each chart follows one extra amount a year, before tax, down two trails; none has an offset cushion. In the super trail it is salary sacrificed into super. In the offset trail it is taken as pay and put in the mortgage offset. Solid lines show what the extra amount has built in each trail. Dashes and dots show what each trail still owes on the loan.',
 			'Point ● A is the month the super from the extra amount reaches what the super trail still owes. Point ● B is the month the money in the offset reaches what the offset trail still owes. Point ● C is the month the loan is paid off by its normal repayments alone.',
 			'In the offset trail the money in the offset cuts the interest charged, so its loan falls faster and less money is needed to equal it.',
 			'The two trails are set side by side at point ● B. Up to point ● B both have taken the same money from pay. From point ● B the extra amount goes into neither trail, and the offset trail is followed no further: its money could pay its loan out. The chart follows what the super trail still owes on to point ● C.',
