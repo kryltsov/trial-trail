@@ -5,7 +5,7 @@ import { screenSource } from '../lib/screen.js';
 
 /**
  * The walk has no steps (step 13 of the simple version, the owner, 2026-11-23 and 24): each of the
- * four tabs shows that example's whole result in one scroll, as the calculator shows it. Back, Next
+ * tabs shows that example's whole result in one scroll, as the calculator shows it. Back, Next
  * and the step count went (the owner's explicit removal), and with them the step's place, its title
  * in the dialog's name and the dialog's description. The dialog is named by the button's words, a
  * newly chosen tab starts at its top, only the chosen example is drawn, and the top (title, Close,

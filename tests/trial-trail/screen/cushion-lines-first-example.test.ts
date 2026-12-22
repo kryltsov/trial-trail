@@ -25,7 +25,7 @@ describe('The first example with a $50,000 cushion', () => {
 
 	it('the month the cushion fills', () => {
 		expect(line('cushionFull')).toBe(
-			"Cushion full, April 2033, at 51 and 7 months: the new money in the offset reaches the $50,000 you entered, $39,363 in today's dollars. From then on the extra amount goes into super, and the balance in the offset stays at $50,000. Until then the cushion trail is the same as the offset trail."
+			"Cushion full, April 2033, at 51 and 7 months: the new money in the offset reaches the cushion of $50,000, $39,363 in today's dollars. From then on the extra amount goes into super, and the balance in the offset stays at $50,000. Until then the cushion trail is the same as the offset trail."
 		);
 	});
 

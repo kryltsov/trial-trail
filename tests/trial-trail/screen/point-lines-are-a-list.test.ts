@@ -14,7 +14,7 @@ import { ran, screenSource, NOTHING_RUN, NO_ROOM_RUN } from '../lib/screen.js';
  * With a cushion, D's bullet is the cushion trail's colour, and the line on the month the cushion is full
  * has the chart's diamond. The light orange is #d95926 since the shaded years were measured (it was
  * #eb6834, 2.78:1 on them).
- * One component draws them under the calculator's chart, the four example charts and in the walk.
+ * One component draws them under the calculator's chart, the example charts and in the walk.
  */
 describe('The point lines are a list with dot bullets', () => {
 	const source = screenSource('ChartWords.svelte');

@@ -3,11 +3,11 @@ import { screenSource } from '../lib/screen.js';
 
 /**
  * No sentence counts two trails where there can be three. The phrases left are listed: the ones about
- * the examples, which have no cushion, and the ones used only when none is entered.
+ * the first four examples, which have no cushion, and the ones used only when none is entered.
  */
 const STILL_TRUE = [
-	// The four examples, the walk through them and the worked example.
-	'down two trails; none has an offset cushion',
+	// The first four examples, the walk through them and the worked example.
+	'down two trails, and in ${exampleName(5)} down a third, the cushion trail',
 	'The two trails are set side by side at',
 	'the extra amount goes into neither trail',
 	'the extra amount down both trails, month by month',

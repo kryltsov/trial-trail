@@ -8,7 +8,7 @@ import { screenSource } from '../lib/screen.js';
  * is closed on a wide screen the calculator lifts it for that chart alone, so the chart lays itself
  * out at the results column's width (F43). The lines of text stay about 46rem wide, open or closed:
  * the scenario, the point lines, the three statements, the cost in pay, "About this run" and
- * "Before you start". The four example charts and the walk keep their cap. On paper the lines are
+ * "Before you start". The example charts and the walk keep their cap. On paper the lines are
  * as wide as the sheet, as before.
  */
 

@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import { exampleRuns } from '$lib/trial-trail/mortgage-vs-super/screen/example-charts.js';
+import { walkHints } from '$lib/trial-trail/mortgage-vs-super/screen/explainer.js';
 import { headStartCushion } from '$lib/trial-trail/mortgage-vs-super/screen/chart-models.js';
 import { FACTS } from '$lib/trial-trail/mortgage-vs-super/screen/facts.js';
 import { TEXT } from '$lib/trial-trail/mortgage-vs-super/screen/text.js';
@@ -6,7 +8,7 @@ import { aboutThisRun, payChange } from '$lib/trial-trail/mortgage-vs-super/scre
 import { theWorkedExample } from '$lib/trial-trail/mortgage-vs-super/screen/worked-example.js';
 import { paying, PAYING, sentencesOf } from '../lib/cushion-paying.js';
 import { exampleWith } from '../lib/cushion-screen.js';
-import { LOW_PAY_RUN, ran } from '../lib/screen.js';
+import { LOW_PAY_RUN, ran, stringsIn } from '../lib/screen.js';
 import { BARRED, DASHES } from '../lib/words.js';
 
 /**
@@ -27,6 +29,9 @@ describe('The words about the third trail around the page rank nothing', () => {
 		...TEXT.charts.simple.describe.intro(FACTS),
 		...TEXT.walk.steps.chart.description,
 		...TEXT.walk.steps.payingOff.description,
+		...stringsIn(TEXT.walk.cushionSteps),
+		...walkHints(exampleRuns()[4].outcome.chart)!.lines.flatMap((hint) => hint.paragraphs.map((paragraph) => paragraph.text)),
+		TEXT.charts.simple.describe.shows(FACTS)[4],
 		...TEXT.statements.assumptions.sums(FACTS),
 		...TEXT.how.steps(theWorkedExample(), FACTS).map((step) => `${step.lead} ${step.text}`),
 		...TEXT.statements.limits.groups(FACTS).flatMap((group) => group.items).map((item) => `${item.title} ${item.text}`)

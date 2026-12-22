@@ -14,7 +14,7 @@ import { screenFiles, screenSource } from '../lib/screen.js';
  * One part is looked past: what sits inside an element marked `data-walk`: the walk's drawer
  * (step 5e; retired in step 4 of the simple version and rebuilt in its step 5), which holds a copy of
  * the results for a fixed example while the page's own copies stay where they are. Until step 11 it
- * was marked `data-example`, which the four example charts' numbering also used, so what sat inside
+ * was marked `data-example`, which the example charts' numbering also used, so what sat inside
  * an example chart was looked past too.
  */
 

@@ -7,7 +7,7 @@ import type { Rules } from '$lib/trial-trail/rules/types.js';
 
 /**
  * The shaded years (step 6 of the simple version, the owner's words, NEW, approved 2026-11-22). In
- * the "Four examples" paragraphs, "The shaded years are 60 to 65, set out under "When super can be
+ * the examples' paragraphs, "The shaded years are 60 to 65, set out under "When super can be
  * used"." is replaced by two paragraphs, and the walk's chart step, which quoted that sentence,
  * quotes the two. In "When super can be used" the second sentence becomes "From 60 to 64, once you
  * retire or leave a job, the super built up to that day can be taken in any amount.", and the
@@ -30,7 +30,7 @@ const SECOND =
 describe('The shaded years, in two paragraphs', () => {
 	const intro = TEXT.charts.simple.describe.intro(FACTS);
 
-	it('close the "Four examples" paragraphs, in place of the old sentence', () => {
+	it('close the paragraphs above the examples, in place of the old sentence', () => {
 		expect(intro.slice(-2)).toEqual([FIRST, SECOND]);
 		expect(intro.join(' ')).not.toContain('set out under');
 		expect(intro[3].endsWith(`The chart follows what the super trail still owes on to point ● C.`)).toBe(true);

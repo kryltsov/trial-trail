@@ -4,7 +4,8 @@ import { TEXT } from '$lib/trial-trail/mortgage-vs-super/screen/text.js';
 
 /**
  * The introduction and "Before you start" say there is an optional third trail and how it works, in words
- * that also read true for a visitor who enters no cushion. The four examples keep two trails, and say so.
+ * that also read true for a visitor who enters no cushion. The first four examples keep two trails; the words above them name the
+ * third, and say which example has it.
  */
 describe('The optional third trail in the introduction', () => {
 	it('a third trail line, marked as optional', () => {
@@ -22,7 +23,10 @@ describe('The optional third trail in the introduction', () => {
 		}
 	});
 
-	it('the examples say they have no cushion', () => {
-		expect(TEXT.charts.simple.describe.intro(FACTS)[0]).toMatch(/^Each chart follows one extra amount a year, before tax, down two trails; none has an offset cushion\. In the super trail /);
+	it('the examples say which one has a cushion, and what its chart has more', () => {
+		const intro = TEXT.charts.simple.describe.intro(FACTS);
+		expect(intro[0]).toMatch(/^Each chart follows one extra amount a year, before tax, down two trails, and in Example 5 down a third, the cushion trail\. In the super trail /);
+		expect(intro[0]).toContain(' In the cushion trail it goes into the offset until the offset holds the cushion, then into super. ');
+		expect(intro[4]).toMatch(/^Example 5 has an offset cushion, so its chart has two more marks\. The diamond is the month the cushion is full\. /);
 	});
 });

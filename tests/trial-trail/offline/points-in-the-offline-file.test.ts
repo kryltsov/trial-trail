@@ -7,9 +7,9 @@ import { TEXT } from '$lib/trial-trail/mortgage-vs-super/screen/text.js';
 import { offlineFile, type OfflineFile } from '../lib/offline-file.js';
 
 /**
- * Step 6 of the simple version works in the offline file (the owner, 2026-11-22). In "Four examples"
+ * Step 6 of the simple version works in the offline file (the owner, 2026-11-22). In "Five examples"
  * each "● A" is bold and its dot hidden from screen readers, which read "Point A is the month ...";
- * each example has its heading, "Example 1" to "Example 4", centred; the hover line on the first
+ * each example has its heading, "Example 1" to "Example 5", centred; the hover line on the first
  * example's A says "This is point ● A.", and the chart's spoken value "This is point A."; the walk's
  * third step is named "Points A and B". No element in the examples has a style attribute, and the
  * file's policy refuses nothing.
@@ -47,7 +47,7 @@ afterAll(async () => {
 const examples = () => page.locator('[data-block="example-charts"]');
 
 describe('Points and headings in the offline file', () => {
-	it('in "Four examples", each "● A" is bold, and its dot is hidden from screen readers', async () => {
+	it('in "Five examples", each "● A" is bold, and its dot is hidden from screen readers', async () => {
 		const paragraph = examples().locator('[data-examples="intro"]').nth(1);
 		expect(await paragraph.textContent()).toBe(TEXT.charts.simple.describe.intro(FACTS)[1]);
 		const points = paragraph.locator('strong.tt-point');
@@ -62,7 +62,7 @@ describe('Points and headings in the offline file', () => {
 
 	it('each example has its heading, centred, above its scenario', async () => {
 		const headings = examples().getByRole('heading', { level: 3 });
-		expect(await headings.allTextContents()).toEqual(['Example 1', 'Example 2', 'Example 3', 'Example 4']);
+		expect(await headings.allTextContents()).toEqual(['Example 1', 'Example 2', 'Example 3', 'Example 4', 'Example 5']);
 		expect(await headings.first().evaluate((el) => getComputedStyle(el).textAlign)).toBe('center');
 		const first = examples().locator('[data-example="1"]');
 		expect(await first.locator(':scope > *').first().evaluate((el) => el.tagName)).toBe('H3');

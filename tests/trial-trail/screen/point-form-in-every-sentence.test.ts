@@ -13,7 +13,7 @@ import { example, GOAL_RUN, NO_ROOM_RUN, NOTHING_RUN, OFFSET_FIRST_RUN, PAID_OFF
 /**
  * Wherever the words name a mark on the chart, they read "point ● A" (step 6 of the simple version,
  * the owner, 2026-11-22): "Point" capitalised only at the start of a sentence, and one way to write
- * it, `point.ts`. Checked in every place the owner listed: the "Four examples" paragraphs, "What it
+ * it, `point.ts`. Checked in every place the owner listed: the "Five examples" paragraphs, "What it
  * shows", every line under every chart (the examples' and the results', in every shape), the hover
  * line, the walk's titles, descriptions and hints, "How this calculator works" and the limitations
  * (and "How the sums are done", which names B and C too).
@@ -34,12 +34,12 @@ const hints = exampleRuns().map(({ outcome }) => walkHints(outcome.chart)!);
 const limitations = TEXT.statements.limits.groups(FACTS).flatMap((group) => group.items);
 
 const PLACES: Record<string, string[]> = {
-	'"Four examples"': words.intro(FACTS),
+	'"Five examples"': words.intro(FACTS),
 	'"What it shows"': words.shows(FACTS),
 	'the lines under the example charts': exampleCharts().flatMap((chart) => chart.description.lines.map((line) => line.text)),
 	'the lines under the results chart': RUNS.flatMap((inputs) => describeChart(ran(inputs).chart, inputs, 'own').lines.map((line) => line.text)),
 	'the hover line': ['A', 'B', 'C', 'D'].map((letter) => TEXT.charts.common.atMarker(letter as PointLetter)),
-	"the walk's titles and descriptions": stringsIn(walk.steps),
+	"the walk's titles and descriptions": stringsIn([walk.steps, walk.cushionSteps]),
 	// A hint's words: its term and its box. (Its `lines` are the ids of the lines it sits on, not words.)
 	"the walk's hints": [...stringsIn(walk.hints), ...hints.flatMap((hint) => [...hint.lines, hint.todaysDollars].flatMap((one) => [one.term, ...stringsIn(one.paragraphs)]))],
 	'"How this calculator works"': TEXT.how.steps(theWorkedExample(), FACTS).map((step) => step.text),

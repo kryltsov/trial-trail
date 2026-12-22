@@ -15,7 +15,7 @@ import { screenSource } from '../lib/screen.js';
  *
  * Since step 10 (the owner, 2026-11-23) the introduction's box takes the same look on screen, by the
  * same class, `tt-quiet`, in the screen-only rules; its lawful statement keeps the body colour, as
- * there it is the one copy near the four examples. On paper the introduction's box is as it was.
+ * there it is the one copy near the examples. On paper the introduction's box is as it was.
  *
  * Worked out from the colour values here; `controls-drawer-in-the-offline-file.test.ts` measures the
  * colours the browser actually draws.

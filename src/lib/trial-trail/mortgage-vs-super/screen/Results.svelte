@@ -78,8 +78,10 @@
 	const twoThings = $derived(words.twoThings(inputs.superReturn, FACTS));
 	/** Paying off the super trail's loan from super (step 17). Null when nothing is followed. */
 	const paying = $derived(outcome.ok ? payingOffWords(outcome.chart, inputs) : null);
-	/** The same for the cushion trail. Null when the chart does not draw it, as in the walk's examples. */
+	/** The same for the cushion trail. Null when the chart does not draw it. */
 	const cushionPaying = $derived(outcome.ok ? cushionPayingOffWords(outcome.chart, inputs) : null);
+	/** Whether the lines have any of the cushion trail's: the walk gives them a list of their own. */
+	const cushionLines = $derived(described?.lines.some((line) => LINES_ON_STEP.cushion.includes(line.id)) ?? false);
 	/** The today's-dollars line split at its hint's words, in the walk only. */
 	const dollarsParts = $derived(hints && described ? hintParts(described.todaysDollars, [hints.todaysDollars]) : null);
 </script>
@@ -93,8 +95,8 @@
 	{#if outcome.ok}<SimpleChart model={simpleChart(outcome.chart, inputs)} tall={part === 'head' ? chartHeight : null} />{/if}
 {/snippet}
 
-{#snippet linesPart(only: WalkStep | null)}
-	{#if described}<ChartWords lines={described.lines} only={only === 'marks' || only === 'later' ? LINES_ON_STEP[only] : null} hints={hints?.lines ?? null} />{/if}
+{#snippet linesPart(only: keyof typeof LINES_ON_STEP | null)}
+	{#if described}<ChartWords lines={described.lines} only={only === null ? null : LINES_ON_STEP[only]} hints={hints?.lines ?? null} />{/if}
 {/snippet}
 
 <!-- Step 12 of the simple version (the owner, 2026-11-24): the today's-dollars line straight after
@@ -235,8 +237,9 @@
 {:else if part === 'walk' && outcome.ok}
 	{@const about = aboutThisRun(outcome.flags, outcome.chart, FACTS)}
 	<!-- The walk (step 13): the whole result, in the calculator's order, each piece drawn by the same
-	     snippet the page uses, with its box just above it. The lines are two lists here, A and B, then
-	     At B and C, so box 4 can sit between them; each line is still drawn once. No part is held:
+	     snippet the page uses, with its box just above it. The lines are lists here, A and B, the
+	     cushion trail's where the run has any, then At B and C, so a box can sit above each; each line
+	     is still drawn once. The cushion trail's own box is drawn only with the trail (`walkBoxes`). No part is held:
 	     the held part's wrappers are the calculator's alone. The rules above pay and "About this run"
 	     are the calculator's; the one above the scenario is left to the tab row's own rule. -->
 	<div class="tt-walk-result" data-walk-result>
@@ -246,6 +249,10 @@
 		{@render chartPart()}
 		{@render note?.('marks')}
 		{@render linesPart('marks')}
+		{#if cushionLines}
+			{@render note?.('cushion')}
+			{@render linesPart('cushion')}
+		{/if}
 		{@render note?.('later')}
 		{@render linesPart('later')}
 		{@render note?.('statements')}
@@ -255,6 +262,12 @@
 			<div class="tt-block" data-block="paying-off">
 				{@render note?.('payingOff')}
 				{@render payingOffPart()}
+			</div>
+		{/if}
+		{#if cushionPaying}
+			<div class="tt-block" data-block="paying-off-cushion">
+				{@render note?.('payingOffCushion')}
+				{@render loanPaidOff(cushionPaying)}
 			</div>
 		{/if}
 		<div class="tt-block" data-block="pay">

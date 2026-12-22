@@ -80,7 +80,7 @@ describe("Paying off the super trail's loan, in the offline file", () => {
 		await intro.getByRole('button', { name: TEXT.walk.button, exact: true }).click();
 		const walk = intro.locator('.tt-drawer.tt-explainer');
 		await walk.waitFor();
-		for (let n = 1; n <= 4; n++) {
+		for (let n = 1; n <= 5; n++) {
 			await walk.getByRole('tab', { name: TEXT.walk.tab(n), exact: true }).click();
 			expect(await walk.locator('[data-note="payingOff"] + h3').textContent(), `example ${n}`).toBe(TEXT.results.payingOff.heading);
 			expect(await walk.locator('[data-block="paying-off"] li').count(), `example ${n}`).toBeGreaterThan(0);

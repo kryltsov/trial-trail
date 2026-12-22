@@ -32,7 +32,7 @@
 	import PointWords from './PointWords.svelte';
 
 	/**
-	 * `example`: an example's place among the four, counted from 0; null for the visitor's own chart.
+	 * `example`: an example's place among the examples, counted from 0; null for the visitor's own chart.
 	 * `tall`: the height the calculator asks for while its result is held in one column (step 15 of
 	 * the simple version, the owner, 2026-11-25), never less than the width's own height; null, and on
 	 * paper always, is the width's own height. It is drawn as the SVG's height attribute, as before.

@@ -126,12 +126,14 @@ function expectColoured({ tool, words, marks }: Seen, where: string) {
 
 for (const colorScheme of ['light', 'dark'] as const) {
 	describe(`In ${colorScheme}`, () => {
-		it('the introduction: the four examples, their words and their charts', async () => {
+		it('the introduction: the five examples, their words and their charts', async () => {
 			const { context, page } = await session.open({ width: 1600, view: 'intro', colorScheme });
 			const marks = await seen(page);
 			expect(marks.words.filter((word) => word.letter === 'A').length).toBeGreaterThan(3);
 			expect(marks.words.filter((word) => word.letter === 'B').length).toBeGreaterThan(3);
-			expect(marks.marks.length).toBe(11);
+			// Eleven on the first four charts, and the fifth's A, D, B and C.
+			expect(marks.marks.length).toBe(15);
+			expect(marks.marks.slice(11).map((mark) => mark.letter)).toEqual(['A', 'D', 'B', 'C']);
 			expect(marks.tool.super).not.toEqual(marks.tool.offset);
 			expectColoured(marks, 'introduction');
 			await context.close();

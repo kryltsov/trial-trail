@@ -202,7 +202,7 @@ export function todaysDollarsLine(run: ChartRun, inputs: Pick<MortgageVsSuperInp
 }
 
 /**
- * Everything under one chart. `who`: an example's place among the four, counted from 0, or 'own'
+ * Everything under one chart. `who`: an example's place among the examples, counted from 0, or 'own'
  * for the visitor's chart.
  */
 export function describeChart(run: ChartRun, inputs: MortgageVsSuperInputs, who: { example: number } | 'own', facts: Facts = FACTS): ChartDescription {

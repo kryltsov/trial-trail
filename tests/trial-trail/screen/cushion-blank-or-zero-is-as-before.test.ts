@@ -26,8 +26,8 @@ describe('A cushion left blank, or at $0, changes nothing', () => {
 		});
 	}
 
-	it('the four examples themselves have no cushion', () => {
-		for (const { inputs } of exampleRuns()) expect(inputs.cushion).toBeUndefined();
+	it('the first four examples themselves have no cushion, and the fifth has $50,000', () => {
+		expect(exampleRuns().map(({ inputs }) => inputs.cushion)).toEqual([undefined, undefined, undefined, undefined, 50_000]);
 	});
 
 	it('the assumptions table has no row for it until it is more than $0', () => {

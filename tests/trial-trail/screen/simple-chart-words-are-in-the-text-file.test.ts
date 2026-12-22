@@ -53,7 +53,7 @@ describe('Every word on the simple chart is in text.ts', () => {
 			offsetLoan: 'Offset trail still owes'
 		});
 		expect(words.readName).toBe('Month read on the chart');
-		expect(words.exampleReadName(2, 4)).toBe('Month read on the chart, example 2 of 4');
+		expect(words.exampleReadName(2, 5)).toBe('Month read on the chart, example 2 of 5');
 	});
 
 	it('the hover line at A in the first example', () => {
@@ -73,7 +73,7 @@ describe('Every word on the simple chart is in text.ts', () => {
 		const common = TEXT.charts.common;
 		expect([yours.yAxis, yours.xAxis, yours.hint, yours.readName]).toEqual([common.todaysDollars, common.yourAge, common.readHint, TEXT.charts.simple.readName]);
 		const theirs = simpleChartWords(exampleCharts()[0].model, 0);
-		expect([theirs.xAxis, theirs.readName]).toEqual([TEXT.charts.simple.age, 'Month read on the chart, example 1 of 4']);
+		expect([theirs.xAxis, theirs.readName]).toEqual([TEXT.charts.simple.age, 'Month read on the chart, example 1 of 5']);
 	});
 
 	it('no barred word', () => {

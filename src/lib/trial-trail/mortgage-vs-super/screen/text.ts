@@ -795,7 +795,7 @@ export interface ScenarioWords {
 const yearsLeftWords = (years: number) => (years === 1 ? '1 year' : `${years} years`);
 
 /**
- * Sentences of the "Four examples" paragraphs and the lines under each chart that the walk quotes
+ * Sentences of the "Five examples" paragraphs and the lines under each chart that the walk quotes
  * too (step 5 of the simple version), typed once here so the two never differ. Since step 6 each
  * mark is named "point ● A" (`point.ts`).
  */
@@ -804,6 +804,10 @@ const A_IS = `${point('A', true)} is the month the super from the extra amount r
 const B_IS = `${point('B', true)} is the month the money in the offset reaches what the offset trail still owes.`;
 const C_IS = `${point('C', true)} is the month the loan is paid off by its normal repayments alone.`;
 const AT_B_IS = `The two trails are set side by side at ${point('B')}. Up to ${point('B')} both have taken the same money from pay. From ${point('B')} the extra amount goes into neither trail, and the offset trail is followed no further: its money could pay its loan out. The chart follows what the super trail still owes on to ${point('C')}.`;
+/** The cushion trail's two marks on the chart, and where it is set beside the other two, for the same two places. */
+const DIAMOND_IS = 'The diamond is the month the cushion is full.';
+const D_IS = `${point('D', true)} is the month the money in the offset and the super from the extra amount together reach what the cushion trail still owes.`;
+const CUSHION_AT_B = `The cushion trail is set beside the other two at ${point('B')}: it has taken the same money from pay by then, and its lines stop there too.`;
 /**
  * The shaded years, two paragraphs (step 6 of the simple version, the owner's words, NEW, approved
  * 2026-11-22), in place of "The shaded years are 60 to 65, set out under "When super can be used"."
@@ -857,25 +861,31 @@ function leaveAJobStories(f: Facts): { name: string; text: string }[] {
  * named as such, and the summary box that said so is gone.
  */
 /**
- * An example's name: its place among the four, counted from 1 (step 6 of the simple version). Typed
+ * An example's name: its place among the examples, counted from 1 (step 6 of the simple version). Typed
  * once: the heading over each example chart and the walk's tab for the same example.
  */
 const exampleName = (n: number) => `Example ${n}`;
 
+/** Two of the walk's boxes start with the same words in every example. */
+const SCENARIO_BOX =
+	"The first line of the results: the figures the run is worked out from, read back in one sentence. Here they are the example's; in the calculator they are the figures you set. Nothing in this walk can be changed.";
+const SUPER_TOWARD_LOAN = `A part for the super trail, because only super has rules on when and how it can be taken out. From ${FACTS.preservationAge}, or from the month after ${point('A')} if that comes later, it counts the TTR payments that could pay off what the super trail still owes if you keep working, and gives the month the loan would then be paid off. It also gives the one payment that could do it if you retire or leave a job then.`;
+
 const DESCRIBE = {
-	heading: 'Four examples',
-	/** The heading over each example's chart, under "Four examples" (step 6). */
+	heading: 'Five examples',
+	/** The heading over each example's chart, under "Five examples" (step 6). */
 	example: exampleName,
-	/** The paragraphs above the four example charts. The today's-dollars line follows them. */
+	/** The paragraphs above the example charts. The today's-dollars line follows them. */
 	intro: (f: Facts): string[] => [
-		`Each chart follows one extra amount a year, before tax, down two trails; none has an offset cushion. In the super trail it is salary sacrificed into super. In the offset trail it is taken as pay and put in the mortgage offset. ${LINES_SAY}`,
+		`Each chart follows one extra amount a year, before tax, down two trails, and in ${exampleName(5)} down a third, the cushion trail. In the super trail it is salary sacrificed into super. In the offset trail it is taken as pay and put in the mortgage offset. In the cushion trail it goes into the offset until the offset holds the cushion, then into super. ${LINES_SAY}`,
 		`${A_IS} ${B_IS} ${C_IS}`,
 		'In the offset trail the money in the offset cuts the interest charged, so its loan falls faster and less money is needed to equal it.',
 		AT_B_IS,
+		`${exampleName(5)} has an offset cushion, so its chart has two more marks. ${DIAMOND_IS} ${D_IS} ${CUSHION_AT_B}`,
 		...shadedYears(f)
 	],
 	/**
-	 * The scenario, in the second person, over every chart: the four examples' and the results' (step 6
+	 * The scenario, in the second person, over every chart: the examples' and the results' (step 6
 	 * of the simple version, the owner's words, NEW, approved 2026-11-22). It replaced both "The
 	 * scenario: ..." and "Your scenario: ...". The salary in place of the take-home pay when a salary
 	 * was entered; the salary sacrifice already in place after the first sentence when it is not $0;
@@ -904,7 +914,8 @@ const DESCRIBE = {
 		`${point('A', true)} comes just before ${f.preservationAge}, before super can be used on the loan. ${point('B', true)} comes after ${f.preservationAge}. The loan alone runs on to 70.`,
 		`With a small loan and a large extra amount, ${points('A', 'B')} come seven months apart, both well before ${f.preservationAge}. The loan alone ends at 62.`,
 		`With a low super return and a high loan rate, the super from the extra amount has not reached what the super trail owes by ${point('B')}, so the chart has no ${point('A')}.`,
-		`With a small extra amount, ${point('A')} comes after ${f.preservationAge}, inside the shaded years, and ${point('B')} just after ${f.unrestrictedAge}.`
+		`With a small extra amount, ${point('A')} comes after ${f.preservationAge}, inside the shaded years, and ${point('B')} just after ${f.unrestrictedAge}.`,
+		`${exampleName(1)} with an offset cushion of $50,000, and nothing else changed. The cushion is full at 51 and 7 months. With these figures ${point('D')} comes after ${point('A')} and before ${point('B')}; with other figures the order can differ.`
 	],
 	/** A, with the access rule when A comes before 60 (`superAccessWords`, typed once). */
 	a: (date: YearMonth, age: AgeAt, built: number, owed: number, before60: boolean, f: Facts) =>
@@ -927,7 +938,7 @@ const DESCRIBE = {
 	 * dollars, which the lines after this one give, keeps falling.
 	 */
 	cushionFull: (date: YearMonth, age: AgeAt, entered: number, today: number) =>
-		`Cushion full, ${monthYear(date)}, at ${ageWords(age.years, age.months)}: the new money in the offset reaches the ${dollars(entered)} you entered, ${dollars(today)} in today's dollars. From then on the extra amount goes into super, and the balance in the offset stays at ${dollars(entered)}. Until then the cushion trail is the same as the offset trail.`,
+		`Cushion full, ${monthYear(date)}, at ${ageWords(age.years, age.months)}: the new money in the offset reaches the cushion of ${dollars(entered)}, ${dollars(today)} in today's dollars. From then on the extra amount goes into super, and the balance in the offset stays at ${dollars(entered)}. Until then the cushion trail is the same as the offset trail.`,
 	/**
 	 * D: the offset and the super together reach what the cushion trail owes. Reaching it does not pay the
 	 * loan off, so each form says what paying it off then would use. `covers` says which money
@@ -975,6 +986,8 @@ export const TEXT = {
 	 */
 	views: {
 		start: 'Start with your own figures',
+		/** The second way in, above the examples, which are long on a phone. */
+		startEarly: 'Go to your own figures',
 		back: 'Back to the introduction'
 	},
 
@@ -1385,7 +1398,7 @@ export const TEXT = {
 
 	/**
 	 * The walk through the results (step 5 of the simple version, 2026-11-22): a drawer on the
-	 * introduction that shows the results the calculator gives for each of the four examples, drawn by
+	 * introduction that shows the results the calculator gives for each of the examples, drawn by
 	 * the calculator's own code. Every word was listed in step 5's plan and approved there by the owner:
 	 * NEW unless marked reused. The teaching is in hints on the part's own words, shown in the walk only.
 	 * The 7(1)(f) statements are never in a hint.
@@ -1397,19 +1410,19 @@ export const TEXT = {
 	 * button's words.
 	 */
 	walk: {
-		/** By the button, under the four example charts. Step 13 (the owner, NEW, approved 2026-11-24). */
-		line: 'You can walk through the results for the four examples above, shown in full as the calculator shows them, with a note above each part on what it shows, so the results for your own figures are easier to read.',
+		/** By the button, under the example charts. Step 13 (the owner, NEW, approved 2026-11-24). */
+		line: 'You can walk through the results for the five examples above, shown in full as the calculator shows them, with a note above each part on what it shows, so the results for your own figures are easier to read.',
 		/** Reused: approved 2026-11-09. Since step 13 the drawer's title too. */
 		button: 'Walk through the examples',
 		/** The tab list's name, heard by a screen reader. */
-		tabs: 'The four examples',
+		tabs: 'The five examples',
 		/** A tab's label: the example's name, the same words as the heading over its chart (step 6). */
 		tab: exampleName,
 		/**
 		 * Step 20 of the simple version (the owner, 2026-11-28): "How this calculator works" left the
 		 * results and is the last part of the Example 1 tab, its figures being that example's. Its box
 		 * (NEW, approved; the title revised the same day, so it does not repeat the assumptions' "How
-		 * the sums are done"), and the line that ends the Example 2, 3 and 4 tabs (NEW, approved).
+		 * the sums are done"), and the line that ends the other tabs (NEW, approved).
 		 */
 		how: {
 			title: 'The sums, step by step',
@@ -1418,17 +1431,19 @@ export const TEXT = {
 			]
 		},
 		howPointer: 'The sums, step by step, are shown once, at the end of Example 1.',
-		/** Each box's title and words, by the part it sits above, in the results' order (`explainer.ts`). */
+		/**
+		 * Each box's title and words, by the part it sits above, in the results' order (`explainer.ts`).
+		 * Examples 1 to 4 show these; Example 5, with its cushion, shows `cushionSteps` in place of the
+		 * ones it names, and the rest of these.
+		 */
 		steps: {
 			scenario: {
 				title: 'The scenario',
-				description: [
-					"The first line of the results: the figures the run is worked out from, read back in one sentence. Here they are the example's; in the calculator they are the figures you set. Nothing in this walk can be changed."
-				]
+				description: [SCENARIO_BOX]
 			},
 			chart: {
 				title: 'The chart',
-				description: [`Under it, the chart follows the extra amount down both trails, month by month, from the start to ${point('C')}. ${LINES_SAY} The examples have no offset cushion. With one, the calculator's chart also draws the cushion trail, from the month its cushion is full, with its own ${point('D')}.`, ...shadedYears(FACTS)]
+				description: [`Under it, the chart follows the extra amount down both trails, month by month, from the start to ${point('C')}. ${LINES_SAY} This example has no offset cushion. With one, the chart also draws the cushion trail, from the month its cushion is full, with its own ${point('D')}, as in ${exampleName(5)}.`, ...shadedYears(FACTS)]
 			},
 			marks: {
 				title: points('A', 'B', true),
@@ -1453,7 +1468,7 @@ export const TEXT = {
 			payingOff: {
 				title: 'Super toward the loan',
 				description: [
-					`A part for the super trail, because only super has rules on when and how it can be taken out. From ${FACTS.preservationAge}, or from the month after ${point('A')} if that comes later, it counts the TTR payments that could pay off what the super trail still owes if you keep working, and gives the month the loan would then be paid off. It also gives the one payment that could do it if you retire or leave a job then. With an offset cushion entered in the calculator, the cushion trail has a part like this of its own.`
+					`${SUPER_TOWARD_LOAN} With an offset cushion, the cushion trail has a part like this of its own, as in ${exampleName(5)}.`
 				]
 			},
 			pay: {
@@ -1466,6 +1481,50 @@ export const TEXT = {
 				title: 'Notes on this run',
 				description: [
 					'The last part of the results, shown only when the figures need a note, such as more than one salary fitting the take-home pay, or a year with less room under the cap than the extra amount.'
+				]
+			}
+		},
+		/** The boxes of an example whose chart draws the cushion trail, where they differ from `steps`, and the two only it has. */
+		cushionSteps: {
+			scenario: {
+				title: 'The scenario',
+				description: [SCENARIO_BOX, `This example is ${exampleName(1)} with one more figure, an offset cushion. Nothing else is changed.`]
+			},
+			chart: {
+				title: 'The chart',
+				description: [
+					`Under it, the chart follows the extra amount down all three trails, month by month, from the start to ${point('C')}. ${LINES_SAY}`,
+					`${DIAMOND_IS} Until then the cushion trail is the same as the offset trail, and one pair of lines shows both. From the diamond the cushion trail has its own two lines, up to ${point('B')}, and its own ${point('D')}. The chart is in today's dollars, so the diamond sits lower than the amount of the cushion, which is the balance in the account.`,
+					...shadedYears(FACTS)
+				]
+			},
+			cushion: {
+				title: `The cushion full, then ${point('D')}`,
+				description: [
+					"The next two lines are the cushion trail's. The first, with the diamond as its bullet, gives the month the cushion is full, the age then, and the amount in the offset, in the dollars of that month and in today's dollars. From then on the extra amount goes into super.",
+					`${D_IS} It counts both, because this trail puts the extra amount in both. It is not the month the loan is paid off: paying it off then would use the cushion as well as the super, if the super can be used on the loan then.`,
+					// "In this example ..." is checked against its run by `walk-boxes-are-true-of-their-example`.
+					`Where ${point('D')} falls depends on the figures. In this example it comes after ${point('A')} and before ${point('B')}. With other figures it can come before both of them. It can also come after ${point('B')}, and the chart then has no ${point('D')}.`
+				]
+			},
+			later: {
+				title: `${AT_POINT_B}, then ${point('C')}`,
+				description: [`The last two lines: all three trails side by side at ${point('B')}, then ${point('C')}. ${C_IS}`]
+			},
+			payingOff: {
+				title: 'Super toward the loan',
+				description: [`${SUPER_TOWARD_LOAN} The cushion trail has a part like this of its own, just below.`]
+			},
+			payingOffCushion: {
+				title: 'Super and the cushion toward the loan',
+				description: [
+					`The cushion trail's own part, by the same rules. It opens by saying what ${point('D')} is not: the month the loan is paid off. From ${FACTS.preservationAge}, or from the month after ${point('D')} if that comes later, it counts the TTR payments that could bring what the cushion trail still owes down to what the offset holds, if you keep working, and gives that month. The cushion stays in the offset until then, and could pay the rest. It also gives the one payment that, with the money in the offset, could pay off the loan if you retire or leave a job then.`
+				]
+			},
+			pay: {
+				title: 'The cost in pay',
+				description: [
+					'The next part of the results: what the extra amount takes out of pay in the super trail, what the offset trail puts in the offset from the same pay, which of those two ways the cushion trail follows before and after its cushion is full, and the loan repayment all three trails make. Its small chart shows what reaches super and the offset from each $1,000, after tax, and the line under it says which row the cushion trail follows.'
 				]
 			}
 		},
@@ -1504,17 +1563,19 @@ export const TEXT = {
 					}
 				]
 			},
-			/** On "At B" (reused: the "Four examples" paragraph). */
+			/** On "At B" (reused: the "Five examples" paragraph). */
 			atB: {
 				term: AT_POINT_B,
 				paragraphs: [{ text: AT_B_IS, strong: `side by side at ${point('B')}` }]
 			},
-			/** On the today's-dollars line: the example's own money in the offset at B, in today's dollars and in the dollars of B's month. */
-			todaysDollars: (inOffsetToday: number, inOffsetThen: number, b: YearMonth) => ({
+			/** Its second paragraph, where the chart draws the cushion trail. */
+			atBCushion: { text: CUSHION_AT_B },
+			/** On the today's-dollars line: the example's own money in the offset at B, in today's dollars and in the dollars of B's month. With the cushion trail drawn two trails have money there, so it says whose. */
+			todaysDollars: (inOffsetToday: number, inOffsetThen: number, b: YearMonth, three: boolean) => ({
 				term: TODAYS_DOLLARS_TERM,
 				paragraphs: [
 					{
-						text: `Today's dollars are what an amount would be worth now. Wages and prices rise over the years, so a dollar years from now buys less than a dollar does now, and each amount above is brought back to what it is worth now. That lets amounts from different years be set side by side. In this example, the ${dollars(inOffsetToday)} in the offset at ${point('B')} is ${dollars(inOffsetThen)} in the dollars of ${monthYear(b)}.`,
+						text: `Today's dollars are what an amount would be worth now. Wages and prices rise over the years, so a dollar years from now buys less than a dollar does now, and each amount above is brought back to what it is worth now. That lets amounts from different years be set side by side. In this example, the ${dollars(inOffsetToday)} ${three ? 'the offset trail has ' : ''}in the offset at ${point('B')} is ${dollars(inOffsetThen)} in the dollars of ${monthYear(b)}.`,
 						strong: "Today's dollars"
 					}
 				]

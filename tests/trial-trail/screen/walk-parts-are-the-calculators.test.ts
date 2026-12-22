@@ -20,26 +20,29 @@ describe("The walk's parts are the calculator's", () => {
 	it('each piece is one snippet, rendered by the page and by the walk', () => {
 		for (const name of ['scenarioPart', 'chartPart', 'linesPart', 'dollarsPart', 'statementsPart', 'payPart', 'aboutPart']) {
 			expect(results.match(new RegExp(`\\{#snippet ${name}\\(`, 'g')), name).toHaveLength(1);
-			// Once for the page, once for the walk; the lines twice in the walk (step 13: A and B, then
-			// At B and C, with box 4 between them), each line still drawn once.
-			expect(results.match(new RegExp(`\\{@render ${name}\\(`, 'g')), name).toHaveLength(name === 'linesPart' ? 3 : 2);
+			// Once for the page, once for the walk; the lines three times in the walk (A and B, the
+			// cushion's, then At B and C, with a box between them), each line still drawn once.
+			expect(results.match(new RegExp(`\\{@render ${name}\\(`, 'g')), name).toHaveLength(name === 'linesPart' ? 4 : 2);
 		}
 		expect(results).toContain("{@render linesPart('marks')}");
+		expect(results).toContain("{@render linesPart('cushion')}");
 		expect(results).toContain("{@render linesPart('later')}");
+		// The cushion trail's part on paying off: the page's own call, made in both.
+		expect(results.match(/\{@render loanPaidOff\(cushionPaying\)\}/g)).toHaveLength(2);
 		expect(results).toContain("const described = $derived(outcome.ok ? describeChart(outcome.chart, inputs, 'own') : null);");
 	});
 
-	it('the walk draws each example from its own run, the run the four charts are drawn from', () => {
+	it('the walk draws each example from its own run, the run its chart is drawn from', () => {
 		const walk = screenSource('Explainer.svelte');
 		expect(walk).toContain('<Results part="walk" {note} entered={entry.run.inputs} outcome={entry.run.outcome} hints={entry.hints} />');
 		expect(walk).toContain('runs ??= exampleRuns().map(');
 		expect(screenSource('example-charts.ts')).toContain('examples ??= exampleRuns().map(');
 	});
 
-	it("the two lines steps between them show every line the calculator shows, once, in the calculator's order", () => {
+	it("the three lines steps between them show every line the calculator shows, once, in the calculator's order", () => {
 		for (const { inputs, outcome } of exampleRuns()) {
 			const lines = describeChart(outcome.chart, inputs, 'own').lines;
-			const onSteps = [...lines.filter((line) => LINES_ON_STEP.marks.includes(line.id)), ...lines.filter((line) => LINES_ON_STEP.later.includes(line.id))];
+			const onSteps = (['marks', 'cushion', 'later'] as const).flatMap((step) => lines.filter((line) => LINES_ON_STEP[step].includes(line.id)));
 			expect(onSteps).toEqual(lines);
 		}
 	});

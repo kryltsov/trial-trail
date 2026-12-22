@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { WALK_STEPS } from '$lib/trial-trail/mortgage-vs-super/screen/explainer.js';
-import { TEXT } from '$lib/trial-trail/mortgage-vs-super/screen/text.js';
 import { allTags, rulesIn, styleOf } from '../lib/markup.js';
 import { screenSource } from '../lib/screen.js';
 
@@ -9,9 +8,9 @@ import { screenSource } from '../lib/screen.js';
  * 13 of the simple version, the owner, 2026-11-23 and 24): filled,
  * rounded, with no border. The result under the
  * boxes is the calculator's, in its order, each piece from the calculator's own snippet: box 1 and
- * the scenario, box 2 and the chart, box 3 and the A and B lines, box 4 and the At B and C lines, box
- * 5 and today's dollars with the two statements, then (step 17) the block paying off the super
- * trail's loan, the pay block and the "About this run" block, each opening with its box under the
+ * the scenario, box 2 and the chart, box 3 and the A and B lines, the cushion's box and lines where the example has a cushion, box 4 and the At B and C
+ * lines, box 5 and today's dollars with the two statements, then (step 17) the block paying off the super
+ * trail's loan and the cushion trail's, the pay block and the "About this run" block, each opening with its box under the
  * calculator's rule.
  */
 describe("The walk's boxes sit just above their parts", () => {
@@ -30,6 +29,8 @@ describe("The walk's boxes sit just above their parts", () => {
 			'chartPart()',
 			'box marks',
 			"linesPart('marks')",
+			'box cushion',
+			"linesPart('cushion')",
 			'box later',
 			"linesPart('later')",
 			'box statements',
@@ -37,6 +38,8 @@ describe("The walk's boxes sit just above their parts", () => {
 			'statementsPart()',
 			'box payingOff',
 			'payingOffPart()',
+			'box payingOffCushion',
+			'loanPaidOff(cushionPaying)',
 			'block pay',
 			'box pay',
 			'payPart()',
@@ -55,13 +58,11 @@ describe("The walk's boxes sit just above their parts", () => {
 
 	it("each box is a note with its step's title and words", () => {
 		const flat = explainer.replace(/\s+/g, ' ');
-		expect(flat).toContain('{#snippet note(step: WalkStep)} {@const box = words.steps[step]} <div class="tt-walk-note" role="note" data-note={step}>');
+		expect(flat).toContain('{#snippet note(step: WalkStep)} {@const box = runs?.[Number(example)].boxes[step]} {#if box} <div class="tt-walk-note" role="note" data-note={step}>');
 		expect(flat).toContain('<p class="tt-walk-note-title"><PointWords text={box.title} /></p>');
 		expect(flat).toContain('{#each box.description as paragraph (paragraph)}<p class="tt-walk-note-text"><PointWords text={paragraph} /></p>{/each}');
-		for (const step of WALK_STEPS) {
-			expect(TEXT.walk.steps[step].title.length, step).toBeGreaterThan(0);
-			expect(TEXT.walk.steps[step].description.length, step).toBeGreaterThan(0);
-		}
+		// Each example's own boxes; `walk-steps-follow-the-results.test.ts` reads their titles and words.
+		expect(flat).toContain('boxes: walkBoxes(run.outcome.chart)');
 	});
 
 	it("is filled and rounded, with no border, and padded", () => {

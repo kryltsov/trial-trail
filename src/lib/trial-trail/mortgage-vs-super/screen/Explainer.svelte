@@ -1,21 +1,21 @@
 <script lang="ts">
 	// The walk through the results (step 5 of the simple version, 2026-11-22): a drawer on the
-	// introduction, opened from under the four example charts, that shows the results the calculator
+	// introduction, opened from under the example charts, that shows the results the calculator
 	// gives for each example. Rebuilt on the old walk's drawer: bits-ui's dialog keeps
 	// the focus inside and closes on Escape, and its tabs move by the arrow keys. It sets no style
 	// attribute and needs no positioning script, so it runs in the offline file.
 	//
-	// Step 13 (the owner, 2026-11-23 and 24): no steps. A tab for each of the four examples
-	// (`FOUR_EXAMPLES`), and each tab shows that example's whole result in one scroll, exactly as the
+	// Step 13 (the owner, 2026-11-23 and 24): no steps. A tab for each of the examples
+	// (`EXAMPLES`), and each tab shows that example's whole result in one scroll, exactly as the
 	// calculator shows it, drawn with the calculator's own code (`Results.svelte`, `part="walk"`), with
 	// the walk's teaching hints on some of its words. Each old step's title and description is a box
-	// just above the part it explains (`note`), filled and with no border. Back, Next and the step
+	// just above the part it explains (`note`, the chosen example's own, `walkBoxes`), filled and with no border. Back, Next and the step
 	// count went. The reader can
 	// change nothing: there is no field in it.
 	//
 	// Step 20 (the owner, 2026-11-28): "How this calculator works" left the results and ends the
 	// Example 1 tab, under its own box ("The sums, step by step"): the example it carries through is
-	// that tab's. The other three tabs end with one line that says so.
+	// that tab's. The other tabs end with one line that says so.
 	//
 	// The title, "Close" and the tabs stay at the top; only the result under them scrolls, on every
 	// width. It opens at the top of the tab it was left on, and a newly chosen tab starts at its top.
@@ -27,7 +27,7 @@
 	import { Dialog, Tabs } from 'bits-ui';
 	import { tick } from 'svelte';
 	import { exampleRuns, type ExampleRun } from './example-charts.js';
-	import { walkHints, type WalkHints, type WalkStep } from './explainer.js';
+	import { walkBoxes, walkHints, type WalkBox, type WalkHints, type WalkStep } from './explainer.js';
 	import HowItWorks from './HowItWorks.svelte';
 	import { onPaper } from './paper.js';
 	import PointWords from './PointWords.svelte';
@@ -45,15 +45,15 @@
 	const words = TEXT.walk;
 
 	let open = $state(false);
-	/** The selected tab: the example's place among the four, counted from 0, as a string. It is kept while the page is open, so the walk opens again on the tab it was left on. */
+	/** The selected tab: the example's place among them, counted from 0, as a string. It is kept while the page is open, so the walk opens again on the tab it was left on. */
 	let example = $state('0');
 	let body: HTMLElement | undefined = $state();
 
-	// The four runs, the same the four charts above draw from, and each one's hints.
-	let runs = $state.raw<{ run: ExampleRun; hints: WalkHints | null }[] | null>(null);
+	// The examples' runs, the same the charts above draw from, and each one's boxes and hints.
+	let runs = $state.raw<{ run: ExampleRun; boxes: Partial<Record<WalkStep, WalkBox>>; hints: WalkHints | null }[] | null>(null);
 	function opening(now: boolean) {
 		if (!now) return;
-		runs ??= exampleRuns().map((run) => ({ run, hints: walkHints(run.outcome.chart) }));
+		runs ??= exampleRuns().map((run) => ({ run, boxes: walkBoxes(run.outcome.chart), hints: walkHints(run.outcome.chart) }));
 	}
 
 	/** Switch to another example, at the top of its result. The focus stays on the tab. */
@@ -76,13 +76,15 @@
 	});
 </script>
 
-<!-- A box: the title and words of the part just below it. -->
+<!-- A box: the title and words of the part just below it, for the chosen example. -->
 {#snippet note(step: WalkStep)}
-	{@const box = words.steps[step]}
-	<div class="tt-walk-note" role="note" data-note={step}>
-		<p class="tt-walk-note-title"><PointWords text={box.title} /></p>
-		{#each box.description as paragraph (paragraph)}<p class="tt-walk-note-text"><PointWords text={paragraph} /></p>{/each}
-	</div>
+	{@const box = runs?.[Number(example)].boxes[step]}
+	{#if box}
+		<div class="tt-walk-note" role="note" data-note={step}>
+			<p class="tt-walk-note-title"><PointWords text={box.title} /></p>
+			{#each box.description as paragraph (paragraph)}<p class="tt-walk-note-text"><PointWords text={paragraph} /></p>{/each}
+		</div>
+	{/if}
 {/snippet}
 
 <div class="tt-explainer-start tt-screen" data-block="explainer-start">
@@ -233,7 +235,7 @@
 		gap: 0.25rem;
 		margin-top: 0.75rem;
 	}
-	/* Four tabs share a phone's width, each label on one line. */
+	/* Five tabs share a phone's width: each label on two lines under 480px, on one from there. */
 	:global(.tt-explainer-tab) {
 		flex: 1 1 0;
 		min-width: 0;
@@ -253,6 +255,15 @@
 			color var(--tt-ease),
 			background-color var(--tt-ease),
 			border-color var(--tt-ease);
+	}
+	/* The label's one space made wider than any tab, so it always breaks there: "Example" over its number. */
+	@media (max-width: 479.98px) {
+		:global(.tt-explainer-tab) {
+			padding-inline: 0;
+			font-size: 0.8125rem;
+			white-space: normal;
+			word-spacing: 100vw;
+		}
 	}
 	/* Hovered (where the pointer hovers), a tab takes the body colour and a light rule under it, and
 	   the chosen tab keeps its heavier rule; pressed, a light fill (step 10). */

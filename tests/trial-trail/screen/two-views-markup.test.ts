@@ -83,17 +83,19 @@ describe('Two views on one page', () => {
 		expect(hasClass(beforePart, 'tt-screen')).toBe(false);
 	});
 
-	it('the introduction: the opening, the trail lines, the four examples, the snapshot, the privacy line; then the way in', () => {
+	it('the introduction: the opening, the trail lines, the second way in, the five examples, the snapshot, the privacy line; then the way in', () => {
 		const [, words, start] = views;
-		const names = withDescendants(words).map((tag) => (hasClass(tag, 'tt-lead') ? 'lead' : hasClass(tag, 'tt-trail') ? 'trail' : block('privacy')(tag) ? 'privacy' : tag.name));
-		// Step 4: the four examples on the chart, in place of "Four ways". Step 5 of the simple version:
+		const names = withDescendants(words).map((tag) => (hasClass(tag, 'tt-lead') ? 'lead' : hasClass(tag, 'tt-trail') ? 'trail' : block('start-early')(tag) ? 'early' : block('privacy')(tag) ? 'privacy' : tag.name));
+		// Step 4: the examples on the chart, in place of "Four ways". Step 5 of the simple version:
 		// the walk's button back under them, where it was.
-		const wanted = ['lead', 'trail', 'ExampleCharts', 'Explainer', 'privacy'];
+		const wanted = ['lead', 'trail', 'early', 'ExampleCharts', 'Explainer', 'privacy'];
 		const found = names.filter((name) => wanted.includes(name));
 		expect(found.filter((name, n) => name !== found[n - 1])).toEqual(wanted);
 		expect(SOURCE).toMatch(/<ExampleCharts \/>\s*<!--[^>]*-->\s*<Explainer portalTo=\{root\} \/>\s*<p>\{page\.snapshot\}<\/p>\s*<p class="tt-privacy/);
 		expect(inside(start, block('start'))).toBe(true);
 		expect(hasClass(start, 'tt-screen')).toBe(true);
+		// The second way in, above the examples: the foot button's own action, and off paper too.
+		expect(SOURCE).toContain('<button type="button" class="tt-link tt-early tt-screen" data-block="start-early" onclick={openCalculator}>{TEXT.views.startEarly}</button>');
 	});
 
 	it('the calculator: the way back at the top, then the fields, the results, the statements and how it works', () => {
@@ -118,9 +120,10 @@ describe('Two views on one page', () => {
 		for (const view of views) expect(inside(view, (tag) => tag.name === 'h1')).toBe(false);
 	});
 
-	it('the words on the two buttons are the approved ones (the owner, 2026-11-12)', () => {
-		expect(TEXT.views).toEqual({ start: 'Start with your own figures', back: 'Back to the introduction' });
+	it('the words on the three buttons are the approved ones (two of them the owner, 2026-11-12)', () => {
+		expect(TEXT.views).toEqual({ start: 'Start with your own figures', startEarly: 'Go to your own figures', back: 'Back to the introduction' });
 		expect(SOURCE).toContain('{TEXT.views.start}');
+		expect(SOURCE).toContain('{TEXT.views.startEarly}');
 		expect(SOURCE).toContain('{TEXT.views.back}');
 		for (const text of Object.values(TEXT.views)) {
 			expect(BARRED.test(text)).toBe(false);

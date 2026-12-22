@@ -4,7 +4,7 @@ import { chromium, type Browser, type Page } from 'playwright';
 import { simpleChart } from '$lib/trial-trail/mortgage-vs-super/screen/chart-models.js';
 import { describeChart, shownText } from '$lib/trial-trail/mortgage-vs-super/screen/description.js';
 import { exampleRuns } from '$lib/trial-trail/mortgage-vs-super/screen/example-charts.js';
-import { LINES_ON_STEP, WALK_STEPS } from '$lib/trial-trail/mortgage-vs-super/screen/explainer.js';
+import { LINES_ON_STEP, walkBoxes, walkSteps } from '$lib/trial-trail/mortgage-vs-super/screen/explainer.js';
 import { FACTS } from '$lib/trial-trail/mortgage-vs-super/screen/facts.js';
 import { LAWFUL_STATEMENT, TEXT } from '$lib/trial-trail/mortgage-vs-super/screen/text.js';
 import { aboutThisRun, payChange } from '$lib/trial-trail/mortgage-vs-super/screen/view.js';
@@ -14,7 +14,7 @@ import { openDrawer } from '../lib/offline-page.js';
 
 /**
  * The walk works in the offline file (step 5 of the simple version, 2026-11-22). Its button sits
- * under the four example charts; it opens with the focus inside, the arrow keys switch the tab, and
+ * under the example charts; it opens with the focus inside, the arrow keys switch the tab, and
  * Escape closes it, back to its button. "Two things the figures do not show." is visible text in the
  * walk and, once the first example is typed in, in the calculator's own results (the owner,
  * 2026-11-22). No element in the drawer has a style attribute, and the file's policy refuses nothing.
@@ -82,11 +82,13 @@ const ownWords = (lines: ReturnType<Page['locator']>) =>
 function expected(n: number) {
 	const { inputs, outcome } = exampleRuns()[n];
 	const said = describeChart(outcome.chart, inputs, 'own');
-	const shown = (step: 'marks' | 'later') => said.lines.filter((line) => LINES_ON_STEP[step].includes(line.id)).map(shownText);
+	const shown = (step: 'marks' | 'cushion' | 'later') => said.lines.filter((line) => LINES_ON_STEP[step].includes(line.id)).map(shownText);
 	return {
 		said,
-		marks: shown('marks'),
-		later: shown('later'),
+		steps: walkSteps(outcome),
+		boxes: walkBoxes(outcome.chart),
+		// The cushion trail's lines are a list of their own, on the example that has one.
+		lists: [shown('marks'), shown('cushion'), shown('later')].filter((list) => list.length > 0),
 		chartMarks: simpleChart(outcome.chart, inputs).markers.map((marker) => marker.letter),
 		pay: payChange(outcome.chart, inputs),
 		about: aboutThisRun(outcome.flags, outcome.chart, FACTS),
@@ -100,26 +102,27 @@ async function checkTab(n: number) {
 	expect(await drawer().getAttribute('data-which')).toBe(String(n));
 	expect(await page.getByRole('dialog', { name: words.button, exact: true }).count()).toBe(1);
 	// Every box, in the results' order, with its step's title and words.
-	expect(await result().locator('[data-note]').evaluateAll((notes) => notes.map((note) => note.getAttribute('data-note')))).toEqual([...WALK_STEPS]);
-	for (const step of WALK_STEPS) {
+	expect(await result().locator('[data-note]').evaluateAll((notes) => notes.map((note) => note.getAttribute('data-note')))).toEqual(want.steps);
+	for (const step of want.steps) {
+		const box = want.boxes[step]!;
 		const note = result().locator(`[data-note="${step}"]`);
-		expect(await note.locator('.tt-walk-note-title').textContent()).toBe(words.steps[step].title);
-		expect(await note.locator('.tt-walk-note-text').allTextContents()).toEqual(words.steps[step].description);
+		expect(await note.locator('.tt-walk-note-title').textContent()).toBe(box.title);
+		expect(await note.locator('.tt-walk-note-text').allTextContents()).toEqual(box.description);
 		// Read as shown, not only present: brought into view, visible, its words rendered.
 		await note.scrollIntoViewIfNeeded();
 		expect(await note.isVisible(), step).toBe(true);
 		expect(await note.evaluate((el) => getComputedStyle(el).visibility), step).toBe('visible');
 		const shown = await note.innerText();
-		for (const paragraph of words.steps[step].description) expect(shown).toContain(paragraph);
+		for (const paragraph of box.description) expect(shown).toContain(paragraph);
 	}
 	// The parts, once each, with the engine's figures.
 	expect(await result().locator('[data-line="scenario"]').allTextContents()).toEqual([want.said.scenario]);
 	expect(await result().locator('[data-mark]').evaluateAll((marks) => marks.map((mark) => mark.getAttribute('data-mark')))).toEqual(want.chartMarks);
 	const lists = result().locator('[data-block="chart-words"]');
-	expect(await lists.count()).toBe(2);
+	expect(want.lists).toHaveLength(n === 4 ? 3 : 2);
+	expect(await lists.count()).toBe(want.lists.length);
 	// Each line's text beside its bullet (step 13), its own point's dot in the bullet.
-	expect(await ownWords(lists.nth(0).locator(':scope > li .tt-line-text'))).toEqual(want.marks);
-	expect(await ownWords(lists.nth(1).locator(':scope > li .tt-line-text'))).toEqual(want.later);
+	for (const [at, lines] of want.lists.entries()) expect(await ownWords(lists.nth(at).locator(':scope > li .tt-line-text'))).toEqual(lines);
 	expect(await ownWords(result().locator('[data-line="todays-dollars"]'))).toEqual([want.said.todaysDollars]);
 	const two = result().locator('[data-line="two-things"]');
 	expect(await two.allTextContents()).toEqual([`${want.twoThings.lead} ${want.twoThings.text}`]);
@@ -139,7 +142,7 @@ async function checkTab(n: number) {
 }
 
 describe('The walk in the offline file', () => {
-	it('the line and the button sit under the four example charts, above Before you start', async () => {
+	it('the line and the button sit under the five example charts, above Before you start', async () => {
 		const start = page.locator('[data-block="explainer-start"]');
 		expect(await start.innerText()).toContain(words.line);
 		const box = await start.boundingBox();
@@ -153,7 +156,7 @@ describe('The walk in the offline file', () => {
 		await drawer().waitFor();
 		expect(await drawer().evaluate((el) => el.contains(document.activeElement))).toBe(true);
 		expect(await drawer().getByRole('tablist', { name: words.tabs }).count()).toBe(1);
-		expect(await drawer().getByRole('tab').allInnerTexts()).toEqual([1, 2, 3, 4].map((n) => words.tab(n)));
+		expect(await drawer().getByRole('tab').allInnerTexts()).toEqual([1, 2, 3, 4, 5].map((n) => words.tab(n)));
 		expect(await tab(1).getAttribute('aria-selected')).toBe('true');
 		expect(await drawer().getByRole('tabpanel').count()).toBe(1);
 		expect(await scrolled()).toBe(0);
@@ -161,7 +164,7 @@ describe('The walk in the offline file', () => {
 	});
 
 	it('every tab shows its whole result, with the engine figures', async () => {
-		for (let n = 0; n < 4; n++) {
+		for (let n = 0; n < 5; n++) {
 			await tab(n + 1).click();
 			await checkTab(n);
 		}
@@ -202,7 +205,7 @@ describe('The walk in the offline file', () => {
 		expect(await opener().evaluate((el) => el === document.activeElement)).toBe(true);
 	});
 
-	it('on a phone it fills the screen, the four tabs sit in one row, and it opens on the tab it was left on, at its top', async () => {
+	it('on a phone it fills the screen, the five tabs sit in one row, and it opens on the tab it was left on, at its top', async () => {
 		await page.setViewportSize({ width: 390, height: 844 });
 		await opener().click();
 		await drawer().waitFor();

@@ -8,7 +8,7 @@ import { boxOf, offlineSession, refusedOn, styledOn, type OfflineSession } from 
  * "Before you start" on the introduction (step 10 of the simple version, the owner, 2026-11-23): on
  * screen it is below "Start with your own figures", in the calculator copy's quieter look (thin
  * border, muted and slightly smaller text), except the lawful statement, which keeps the body colour:
- * on the introduction it is the one copy near the four examples (ASIC Instrument 2022/603,
+ * on the introduction it is the one copy near the examples (ASIC Instrument 2022/603,
  * 7(1)(f)(v); the step's plan quotes RG 276.82-84 and 276.95). Every line stays at least 4.5:1, light
  * and dark, as drawn. On paper, where the way in is not, it follows the introduction's words and
  * keeps its old look.

@@ -31,7 +31,7 @@ describe('"Two things the figures do not show." under the results chart', () => 
 
 	it("reads each example's own return: 7.5%, and 3.0% in the third", () => {
 		const returns = exampleRuns().map(({ inputs }) => /held at ([^ ]+) every year/.exec(TEXT.results.twoThings(inputs.superReturn, FACTS).text)?.[1]);
-		expect(returns).toEqual(['7.5%', '7.5%', '3.0%', '7.5%']);
+		expect(returns).toEqual(['7.5%', '7.5%', '3.0%', '7.5%', '7.5%']);
 	});
 
 	it("is visible text, after the today's-dollars line, then the lawful statement", () => {

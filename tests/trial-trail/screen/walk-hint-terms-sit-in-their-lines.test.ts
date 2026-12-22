@@ -10,8 +10,9 @@ import { hintParts, partsText, walkHints } from '$lib/trial-trail/mortgage-vs-su
  * - "reaches" on A and B (A is "No A" in the third example, so only B there);
  * - "Before 60, super generally cannot be used on the loan." on A, in the first two examples (the
  *   fourth's A is after 60);
- * - "Money in the offset can be used on the loan at any time." on B, in all four;
- * - "At B" (since step 6 "At point ● B") in all four, and "today's dollars (present values)" in all four.
+ * - "Money in the offset can be used on the loan at any time." on B, in all five;
+ * - "At B" (since step 6 "At point ● B") and "today's dollars (present values)" in all five.
+ * The fifth example has the first's, and none on the cushion's lines.
  */
 describe('The hints sit on their own lines', () => {
 	const runs = exampleRuns();
@@ -46,6 +47,10 @@ describe('The hints sit on their own lines', () => {
 				todaysDollars: ["today's dollars (present values)"]
 			});
 		}
+	});
+
+	it("the fifth example: the first's, and none on the cushion's lines", () => {
+		expect(termsOn(4)).toEqual({ ...termsOn(0), cushionFull: [], D: [] });
 	});
 
 	it('the third example: no A, so no hint on it', () => {

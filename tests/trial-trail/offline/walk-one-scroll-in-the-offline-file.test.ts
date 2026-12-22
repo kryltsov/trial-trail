@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import type { Page } from 'playwright';
-import { WALK_STEPS } from '$lib/trial-trail/mortgage-vs-super/screen/explainer.js';
+import { exampleRuns } from '$lib/trial-trail/mortgage-vs-super/screen/example-charts.js';
+import { walkSteps } from '$lib/trial-trail/mortgage-vs-super/screen/explainer.js';
 import { TEXT } from '$lib/trial-trail/mortgage-vs-super/screen/text.js';
 import { offlineSession, refusedOn, type OfflineSession } from '../lib/offline-page.js';
 
@@ -73,14 +74,16 @@ describe('The walk is one scroll, in the offline file', () => {
 	it('in every tab each box is just above its part, the parts in the results order', async () => {
 		const { context, page } = await session.open({ width: 1280, height: 800, view: 'intro' });
 		const walk = await openWalk(page);
-		for (let n = 1; n <= 4; n++) {
+		for (let n = 1; n <= 5; n++) {
 			await walk.getByRole('tab', { name: words.tab(n), exact: true }).click();
 			const seen = await boxesAndParts(page);
 			// Step 20 of the simple version (the owner, 2026-11-28): Example 1 ends with one more box, just
 			// above "How this calculator works" (`data-block="how"`); the other tabs are as they were.
 			const howBox = n === 1 ? ['how'] : [];
-			expect(seen.map((s) => s.step), `example ${n}`).toEqual([...WALK_STEPS, ...howBox]);
-			expect(seen.map((s) => s.part), `example ${n}`).toEqual(['scenario', 'simple', 'chart-words', 'chart-words', 'todays-dollars', 'h3', 'h3', 'h3', ...howBox]);
+			expect(seen.map((s) => s.step), `example ${n}`).toEqual([...walkSteps(exampleRuns()[n - 1].outcome), ...howBox]);
+			// Example 5 has two parts more, the cushion trail's lines and paying off its loan.
+			const [cushionLines, cushionPart] = n === 5 ? [['chart-words'], ['h3']] : [[], []];
+			expect(seen.map((s) => s.part), `example ${n}`).toEqual(['scenario', 'simple', 'chart-words', ...cushionLines, 'chart-words', 'todays-dollars', 'h3', ...cushionPart, 'h3', 'h3', ...howBox]);
 			for (const s of seen) {
 				// The part starts 0.75rem (12 px) under its box: nothing between them.
 				expect(s.gap, `example ${n}, ${s.step}`).toBe(12);

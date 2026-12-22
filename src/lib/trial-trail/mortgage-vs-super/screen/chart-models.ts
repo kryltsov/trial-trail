@@ -4,7 +4,7 @@ import { startAgeMonths } from '../index.js';
 import type { ChartMark, ChartRun, MortgageVsSuperInputs, TrailName, YearMonth } from '../types.js';
 import { ageTicks, linear, roundTicks } from './chart-scale.js';
 import { cushionDrawn, dDrawn, hasExtra } from './drawn.js';
-import { FOUR_EXAMPLES } from './examples.js';
+import { EXAMPLES } from './examples.js';
 import { dollars } from './format.js';
 import type { PointLetter } from './point.js';
 import { TEXT } from './text.js';
@@ -282,7 +282,7 @@ export interface SimpleChartWords {
 }
 
 /**
- * The words on a chart. `example`: an example's place among the four, counted from 0, or null for
+ * The words on a chart. `example`: an example's place among the examples, counted from 0, or null for
  * the visitor's own chart. The table under each chart is gone (step 4): the words under it carry
  * every marked figure.
  */
@@ -301,7 +301,7 @@ export function simpleChartWords(model: SimpleChartModel, example: number | null
 		...(model.cushion ? { trails: { rows, note: three.keyNote, full: three.full } } : {}),
 		yAxis: common.todaysDollars,
 		xAxis: example === null ? common.yourAge : words.age,
-		readName: example === null ? words.readName : words.exampleReadName(example + 1, FOUR_EXAMPLES.length),
+		readName: example === null ? words.readName : words.exampleReadName(example + 1, EXAMPLES.length),
 		hint: common.readHint
 	};
 }
@@ -365,7 +365,7 @@ const SIMPLE_CHART_RATIO = 0.38;
 
 /**
  * How tall the chart is drawn, for a chart `width` pixels wide: the old time charts' heights up to
- * 46rem (240, then 280), so the four examples, the walk and paper are as they were; wider, as the
+ * 46rem (240, then 280), so the examples, the walk and paper are as they were; wider, as the
  * results chart is on a wide screen since step 8b, it grows with its width up to its tallest.
  */
 export function simpleChartHeight(width: number): number {

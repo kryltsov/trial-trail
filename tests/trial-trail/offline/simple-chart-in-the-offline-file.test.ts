@@ -18,7 +18,7 @@ import { openDrawer } from '../lib/offline-page.js';
  * security policy and any error. The policy refuses style attributes, so the chart is drawn with
  * classes and SVG attributes only: no element in it carries one.
  *
- * The introduction holds "Four examples" (step 4 of the simple version, in place of "Four ways it
+ * The introduction holds "Five examples" (step 4 of the simple version, with four then, in place of "Four ways it
  * can turn out"; the walk came back under it in step 5): the heading, the paragraphs, and each example's chart with its words,
  * the first with A, B and C, the third with B and C and no A. Then the first example is typed into
  * the fields, from the page's own month, with the retirement age left blank, and the chart at the
@@ -62,9 +62,9 @@ const examples = () => page.locator('[data-block="example-charts"] [data-chart="
 const marksIn = (chart: ReturnType<Page['locator']>) => chart.locator('[data-mark]').evaluateAll((marks) => marks.map((mark) => mark.getAttribute('data-mark')));
 
 describe('The simple chart in the offline file', () => {
-	it('"Four examples": the heading, the paragraphs and the four charts with their words; no "Four ways" and no old walk', async () => {
+	it('"Five examples": the heading, the paragraphs and the five charts with their words; no "Four ways" and no old walk', async () => {
 		await expect.poll(() => examples().locator('svg [data-series]').count()).toBeGreaterThan(0);
-		expect(await examples().count()).toBe(4);
+		expect(await examples().count()).toBe(5);
 		const block = page.locator('[data-block="example-charts"]');
 		const words = TEXT.charts.simple.describe;
 		expect(await block.locator('h2').textContent()).toBe(words.heading);
@@ -212,8 +212,8 @@ describe('The simple chart in the offline file', () => {
 		await page.emulateMedia({ media: 'screen' });
 	});
 
-	it('no element of any of the five charts carries a style attribute', async () => {
-		expect(await page.locator('[data-chart="simple"]').count()).toBe(5);
+	it('no element of any of the six charts (five examples and the result) carries a style attribute', async () => {
+		expect(await page.locator('[data-chart="simple"]').count()).toBe(6);
 		expect(await page.locator('[data-chart="simple"][style], [data-chart="simple"] [style]').count()).toBe(0);
 	});
 

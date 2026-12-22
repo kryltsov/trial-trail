@@ -7,7 +7,7 @@ import { example, ran, screenSource } from '../lib/screen.js';
 
 /**
  * The scenario, in the second person (step 6 of the simple version, the owner's words, NEW, approved
- * 2026-11-22), over every chart: one function for the four examples and the results, in place of
+ * 2026-11-22), over every chart: one function for the examples and the results, in place of
  * "The scenario:" and "Your scenario:". The age in whole years at the start month, which is the
  * run's own. Its variants: the salary in place of the take-home pay when a salary was entered; "You
  * already salary sacrifice $X a year." after the first sentence when that is not $0; ", and a
@@ -42,12 +42,13 @@ describe('The scenario, in the second person', () => {
 		expect(say({})).toBe(exampleCharts()[1].description.scenario);
 	});
 
-	it('the four examples', () => {
+	it('the five examples', () => {
 		expect(exampleCharts().map((chart) => chart.description.scenario)).toEqual([
 			'You are 45 in October 2026, and your take-home pay is $6,452.33 a month. You owe $500,000 on your home loan, with 25 years left. You look at putting an extra $10,000 a year before tax toward owning your home, through one trail or the other. The figures assume a loan rate of 5.4%, a super return of 7.5% a year after fees and tax, and wages growing 3.7% a year.',
 			`You are 50 in October 2026, and your take-home pay is $6,452.33 a month. You owe $60,000 on your home loan, with 12 years left. ${TAIL} ${RATES}.`,
 			'You are 45 in October 2026, and your take-home pay is $6,452.33 a month. You owe $500,000 on your home loan, with 25 years left. You look at putting an extra $18,000 a year before tax toward owning your home, through one trail or the other. The figures assume a loan rate of 8.0%, a super return of 3.0% a year after fees and tax, and wages growing 3.7% a year.',
-			'You are 45 in October 2026, and your take-home pay is $6,452.33 a month. You owe $500,000 on your home loan, with 25 years left. You look at putting an extra $5,000 a year before tax toward owning your home, through one trail or the other. The figures assume a loan rate of 5.4%, a super return of 7.5% a year after fees and tax, and wages growing 3.7% a year.'
+			'You are 45 in October 2026, and your take-home pay is $6,452.33 a month. You owe $500,000 on your home loan, with 25 years left. You look at putting an extra $5,000 a year before tax toward owning your home, through one trail or the other. The figures assume a loan rate of 5.4%, a super return of 7.5% a year after fees and tax, and wages growing 3.7% a year.',
+			'You are 45 in October 2026, and your take-home pay is $6,452.33 a month. You owe $500,000 on your home loan, with 25 years left. You look at putting an extra $10,000 a year before tax toward owning your home, through one of three trails, one of them with an offset cushion of $50,000. The figures assume a loan rate of 5.4%, a super return of 7.5% a year after fees and tax, and wages growing 3.7% a year.'
 		]);
 	});
 

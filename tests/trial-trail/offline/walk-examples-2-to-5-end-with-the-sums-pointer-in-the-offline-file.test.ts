@@ -5,7 +5,7 @@ import { offlineSession, refusedOn, type OfflineSession } from '../lib/offline-p
 
 /**
  * Step 20 of the simple version (the owner, 2026-11-28): the sums are shown once, at the end of the
- * walk's Example 1 tab. The Example 2, 3 and 4 tabs end with one line that says so (NEW, approved by
+ * walk's Example 1 tab. The Example 2 to 5 tabs end with one line that says so (NEW, approved by
  * the owner, revised the same day with the box's title), and carry neither the box nor the section.
  */
 const POINTER = 'The sums, step by step, are shown once, at the end of Example 1.';
@@ -42,7 +42,7 @@ const tabEnd = (page: Page, n: number) =>
 		};
 	}, n);
 
-describe('The walk: Example 2, 3 and 4 end with the line that points to Example 1', () => {
+describe('The walk: Examples 2 to 5 end with the line that points to Example 1', () => {
 	for (const size of [
 		{ width: 1280, height: 800 },
 		{ width: 390, height: 844 }
@@ -50,7 +50,7 @@ describe('The walk: Example 2, 3 and 4 end with the line that points to Example 
 		it(`at ${size.width}`, async () => {
 			const { context, page } = await session.open({ ...size, view: 'intro' });
 			const walk = await openWalk(page);
-			for (const n of [2, 3, 4]) {
+			for (const n of [2, 3, 4, 5]) {
 				await walk.getByRole('tab', { name: TEXT.walk.tab(n), exact: true }).click();
 				const seen = await tabEnd(page, n);
 				expect(seen, `example ${n}`).toEqual({ lastText: POINTER, lastVisible: true, pointers: 1, how: 0, howBox: 0 });

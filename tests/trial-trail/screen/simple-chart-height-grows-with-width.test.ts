@@ -6,7 +6,7 @@ import { example, ran } from '../lib/screen.js';
 /**
  * The chart grows taller as it widens (step 8b of the simple version, the owner, 2026-11-22). Up to
  * 46rem (736 px) it keeps the old time charts' heights, 240 below 480 px and 280 from there, so the
- * four examples, the walk (both capped at 46rem) and paper (640 px) are as they were. Wider, as the
+ * examples, the walk (both capped at 46rem) and paper (640 px) are as they were. Wider, as the
  * results chart is on a wide screen, it grows with its width (0.38 of it) up to 420 px, short
  * enough that the chart and its point lines fit a window 900 px tall
  * (`wide-results-in-the-offline-file.test.ts` measures that).

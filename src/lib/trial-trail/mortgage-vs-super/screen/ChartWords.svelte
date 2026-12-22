@@ -15,7 +15,7 @@
 	// the dot ("Point A, ...", `bare`); its words are unchanged. A line about no point ("No point ● A",
 	// nothing followed, no room) has no bullet and keeps its dots; its text lines up with the others'.
 	// Half a line between the lines (0.75rem, was 0.5rem). The same under the calculator's chart, the
-	// four example charts and in the walk, and on paper.
+	// example charts and in the walk, and on paper.
 	//
 	// With a cushion: D's bullet is the cushion trail's colour, and the line on the month the cushion is
 	// full has the chart's diamond as its bullet.

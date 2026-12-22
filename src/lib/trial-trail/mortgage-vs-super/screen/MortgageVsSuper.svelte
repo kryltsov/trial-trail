@@ -746,9 +746,11 @@
 					{/each}
 				</ul>
 				<p class="tt-trail">{page.trailsBoth}</p>
-				<!-- The simple version, step 4: the four examples on the chart, with their words. -->
+				<!-- A second way in, above the examples: they are long on a phone. What the button at the foot does. -->
+				<button type="button" class="tt-link tt-early tt-screen" data-block="start-early" onclick={openCalculator}>{TEXT.views.startEarly}</button>
+				<!-- The simple version, step 4: the examples on the chart, with their words. -->
 				<ExampleCharts />
-				<!-- Step 5 of the simple version: the way into the walk, the results of the four examples part by part. -->
+				<!-- Step 5 of the simple version: the way into the walk, the results of the examples part by part. -->
 				<Explainer portalTo={root} />
 				<p>{page.snapshot}</p>
 				<p class="tt-privacy tt-screen" data-block="privacy">{privacy ?? (local ? TEXT.local.privacy : page.privacy)}</p>
@@ -762,7 +764,7 @@
 			<!-- The introduction, third part (step 10 of the simple version, the owner, 2026-11-23): "Before
 			     you start", below the way in. On screen it is set as the calculator's copy is (`tt-quiet`),
 			     but for the lawful statement, which keeps the body colour: here it is the one copy near the
-			     four examples. On paper it is where it has always been, after the words: the way in is off
+			     examples. On paper it is where it has always been, after the words: the way in is off
 			     paper, and the sheet's look is unchanged. -->
 			<div class="tt-view" data-view="intro" data-part="before" class:tt-view-off={view !== 'intro'}>
 				<!-- The purpose, the limitations and the lawful statement, on the introduction and on paper.
@@ -1228,6 +1230,11 @@
 			background-color var(--tt-ease),
 			box-shadow var(--tt-ease);
 	}
+	/* The way in above the examples: on a line of its own, at the text's left. */
+	.tt-early {
+		display: block;
+		margin-top: 0.75rem;
+	}
 	/* A link-like button: a heavier line on hover (where the pointer hovers), a light fill around its
 	   words while pressed. */
 	@media (hover: hover) {
@@ -1476,7 +1483,7 @@
 			margin-inline: auto;
 		}
 		/* The results chart's own cap (46rem, `SimpleChart.svelte`) is lifted, so it lays itself out at
-		   the column's width (F43), at most 1,100 px. Only this chart: the four examples and the walk
+		   the column's width (F43), at most 1,100 px. Only this chart: the examples and the walk
 		   keep theirs. */
 		.tt-results-col :global(.tt-simple) {
 			max-width: none;
@@ -1773,7 +1780,7 @@
 		   step 10, the owner, 2026-11-23): slightly smaller and lighter, the muted colour at least 4.5:1
 		   on the background in light and dark (`before-you-start-copy-contrast.test.ts`). On the
 		   introduction the lawful statement keeps the body colour: there the box is the one copy near
-		   the four examples (ASIC Instrument 2022/603, 7(1)(f)(v)). Screen only: paper is as it was.
+		   the examples (ASIC Instrument 2022/603, 7(1)(f)(v)). Screen only: paper is as it was.
 		   Since step 21 (the owner, 2026-11-28) the calculator's box is quiet only with no results, and
 		   then its lawful statement keeps the body colour too, as the one copy on the screen. */
 		.tt-quiet {

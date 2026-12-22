@@ -1,12 +1,13 @@
 <script lang="ts">
-	// "Four examples" in the introduction (step 4 of the simple version, 2026-11-19): the heading, the
+	// "Five examples" in the introduction (step 4 of the simple version, 2026-11-19; the fifth, with an
+	// offset cushion, since): the heading, the
 	// paragraphs on how to read the charts, and each example's chart with its words: the scenario,
-	// what it shows, then A, B and C. The same chart the results draw, one per example, from the
+	// what it shows, then A, B and C (and, with a cushion, the month it is full and D). The same chart the results draw, one per example, from the
 	// examples' own engine runs (`exampleCharts`, worked out once). Screen only, as the old pictures
 	// were: a printed page is the record of the visitor's own run (F76).
 	//
 	// Step 6 of the simple version (the owner, 2026-11-22): each example has a heading, "Example 1" to
-	// "Example 4", larger and centred, the same words as the walk's tabs; the paragraphs and what each
+	// "Example 5", larger and centred, the same words as the walk's tabs; the paragraphs and what each
 	// example shows name the marks "point ● A" (`PointWords`).
 	import ChartWords from './ChartWords.svelte';
 	import { exampleCharts } from './example-charts.js';
@@ -24,7 +25,7 @@
 	{#each words.intro(FACTS) as paragraph (paragraph)}
 		<p data-examples="intro"><PointWords text={paragraph} /></p>
 	{/each}
-	<!-- The four examples share their rates and have no retirement age, so one line serves them all. -->
+	<!-- The examples share their rates and have no retirement age, so one line serves them all. -->
 	<p data-examples="todays-dollars">{charts[0].description.todaysDollars}</p>
 	<ol class="tt-examples-list">
 		{#each charts as chart, n (n)}

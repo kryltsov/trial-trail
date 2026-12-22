@@ -38,9 +38,10 @@ describe('The trail lines are a list with dot bullets', () => {
 		expect(next.name).toBe('p');
 		expect(withDescendants(next).some((tag) => hasClass(tag, 'tt-trail-bullet'))).toBe(false);
 		expect(flat).toContain('</ul> <p class="tt-trail">{page.trailsBoth}</p>');
-		// Before the list: the opening; after the paragraph: the four example charts, as before.
+		// Before the list: the opening; after the paragraph: the second way in, then the example charts.
 		expect(children[list - 1].attributes.class).toBe('tt-lead');
-		expect(children[list + 2].name).toBe('ExampleCharts');
+		expect(children[list + 2].attributes['data-block']).toBe('start-early');
+		expect(children[list + 3].name).toBe('ExampleCharts');
 	});
 
 	it("the dot's colour is its trail's, and the list sets its own style", () => {

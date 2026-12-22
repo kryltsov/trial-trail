@@ -110,11 +110,11 @@ describe('The two views in the offline file', () => {
 	let shownHeadline: string | undefined;
 	let shownFields: string[] = [];
 
-	it('opens on the introduction, with the four examples drawn (step 4)', async () => {
+	it('opens on the introduction, with the five examples drawn (step 4)', async () => {
 		await expectIntroduction();
 		expect(page.url()).toBe(fileUrl);
 		expect(await page.locator('[data-block="example-charts"] h2').textContent()).toBe(TEXT.charts.simple.describe.heading);
-		await expect.poll(() => page.locator('[data-block="example-charts"] [data-chart="simple"] svg[viewBox]').count()).toBe(4);
+		await expect.poll(() => page.locator('[data-block="example-charts"] [data-chart="simple"] svg[viewBox]').count()).toBe(5);
 	});
 
 	it('"Before you start" and the lawful statement show in the introduction', async () => {
@@ -219,7 +219,7 @@ describe('The two views in the offline file', () => {
 		await expectCalculator();
 	});
 
-	it('a printed page is the same from either view: the record of the run, with "Before you start", and not the four examples', async () => {
+	it('a printed page is the same from either view: the record of the run, with "Before you start", and not the examples', async () => {
 		// As a browser prints: it says so first, then lays the page out for paper.
 		const printed = async () => {
 			await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));

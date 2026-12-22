@@ -6,7 +6,7 @@ import { frames, typeSpareExample } from '../lib/spare-field.js';
 
 /**
  * A switch of how often pay arrives converts the per-pay figure a hidden form keeps (step 19 of the
- * simple version, the owner, 2026-11-27), in the offline file; and it never reaches the four examples
+ * simple version, the owner, 2026-11-27), in the offline file; and it never reaches the examples
  * or the walk, which set their own frequency.
  *
  * Each form keeps its own figure (`MortgageVsSuper.svelte`): the take-home pay while the salary form is
@@ -19,7 +19,7 @@ import { frames, typeSpareExample } from '../lib/spare-field.js';
  *   2,978; the salary form again still holds 100,000;
  * - the year form shown ($6,000 typed), then back to Monthly, then back to the spare form: the box is
  *   exactly 360; the year form again still holds 6,000;
- * - the four examples' text and the walk's first tab read the same before the switches and after.
+ * - the examples' text and the walk's first tab read the same before the switches and after.
  */
 let session: OfflineSession;
 
@@ -52,7 +52,7 @@ const type = async (page: Page, id: string, value: string) => {
 	await settle(page);
 };
 
-/** The four examples' words and the walk's first tab, as the introduction has them. */
+/** The examples' words and the walk's first tab, as the introduction has them. */
 async function examplesAndWalk(page: Page): Promise<{ examples: string; walk: string }> {
 	const examples = (await page.locator('[data-view="intro"] [data-example]').allTextContents()).join('\n');
 	await page.getByRole('button', { name: TEXT.walk.button, exact: true }).click();
