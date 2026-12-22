@@ -6,7 +6,7 @@ import type { AsEntered, ChartRun, Flag, FlagCode, MortgageVsSuperInputs, PayFre
 import { cushionDrawn } from './drawn.js';
 import { FACTS, type Facts, type SuperOffsetFacts } from './facts.js';
 import { FIELDS, NEEDED_FIELDS, SALARY_FIELD, SPARE_FIELD, asRate, show, type FieldId, type FieldSpec, type NumberFieldId } from './fields.js';
-import { dollars, financialYear, longDate, percentPlain } from './format.js';
+import { dollars, financialYear, longDate, monthYear, percentPlain } from './format.js';
 import { TEXT } from './text.js';
 
 /**
@@ -551,6 +551,7 @@ export function assumptionRows(entry: Entry): AssumptionRow[] {
 		if (!button) return words.classes.input;
 		return spec.id === 'loanRate' || spec.id === 'superReturn' ? words.fromButton(button.name) : words.fromAsic;
 	};
+	const born = birthMonthOf(entry);
 	const rows = FIELDS.filter((field) => field.id !== 'cushion' || (entry.values.cushion ?? 0) !== 0).map((field) => {
 		const pay = field.id === 'takeHome';
 		const extra = field.id === 'extraPerYear';
@@ -562,7 +563,8 @@ export function assumptionRows(entry: Entry): AssumptionRow[] {
 		}
 		// In the spare form the row also gives the before-tax amount the run used, once it is known.
 		const standsFor = extra && inSpareForm(entry) ? spareFound(entry) : null;
-		const shown = value === null ? TEXT.common.notSet : show(value, spec);
+		// The month of birth is no number: `figureOf` says only that it is set.
+		const shown = value === null ? TEXT.common.notSet : field.id === 'birthMonth' && born ? monthYear(born) : show(value, spec);
 		return {
 			name: pay ? payLabel(entry) : extra ? extraLabel(entry) : TEXT.fields[field.id].label,
 			value: standsFor === null ? shown : words.spareValue(shown, standsFor),
