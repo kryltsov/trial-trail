@@ -15,7 +15,7 @@ Nothing needs installing.
 **Or as a file that works offline:**
 
 1. Go to https://github.com/kryltsov/trial-trail/releases and download the latest release's .html
-   file (for example mortgage-vs-super-v1.0.1.html).
+   file (for example mortgage-vs-super-v1.1.0.html).
 2. Open the file in your browser.
 
 ## Mortgage Offset vs Super
@@ -52,7 +52,7 @@ checked and how it was worked out, is in [docs/rules-register.md](docs/rules-reg
 
 ## The offline file
 
-Each release has one file for each calculator, such as mortgage-vs-super-v1.0.0.html, on the
+Each release has one file for each calculator, such as mortgage-vs-super-v1.1.0.html, on the
 [Releases page](https://github.com/kryltsov/trial-trail/releases). Download it and open it in your
 browser. It is designed to work entirely offline and contains no code that
 sends your financial inputs to a server. For the most privacy, you can disconnect from the internet
@@ -90,7 +90,7 @@ Needs Node 24.
 
 ## Using it in a Svelte site
 
-    npm install github:kryltsov/trial-trail#v1.0.1
+    npm install github:kryltsov/trial-trail#v1.1.0
 
 The host gives the calculator today's month and five colour names; examples/sveltekit-host is the
 smallest working host.

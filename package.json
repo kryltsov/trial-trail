@@ -1,7 +1,7 @@
 {
 	"name": "trial-trail",
-	"version": "1.0.1",
-	"releaseDate": "2026-11-29",
+	"version": "1.1.0",
+	"releaseDate": "2026-12-23",
 	"description": "Small calculators that run a trial with your own figures. The first: Mortgage Offset vs Super.",
 	"license": "MIT",
 	"type": "module",
